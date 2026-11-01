@@ -1,0 +1,168 @@
+# GUI Tour
+
+A walk through the `archmaid-gui` window, page by page. The window has a sidebar on the left and four pages: **Overview**, **Run**, **Logs** and **Settings**. Nothing starts until you press something, and every run that changes the system goes through a confirmation sheet first.
+
+The screenshots come from a demo build with a stub backend and made-up data: they show the layout, not a real machine. For what each action does, see [[Actions]]. For installing and starting the GUI, see [[Installation]] and [[Getting-Started]].
+
+![The Overview: the Full Cleanup hero, the last run and the six action cells](images/overview.png)
+
+## The sidebar
+
+- **Overview, Run, Logs, Settings** switch the page. Which one is selected follows the page you are on.
+- A badge on **Run** shows progress while something runs (`04/09`: step 4 of 9) and `done` once the run has finished.
+- **System** holds three meters: *Disk free* (of the disk), *RAM available* (of the total) and *Package cache* (its size against the disk). In a window under about 480 px high the meters are hidden.
+- At the bottom is the status line: what archmaid is doing (`Ready`, `Running`, `Waiting...`, `Finished: completed`) plus the free disk space.
+
+## Overview
+
+The Overview is where everything starts.
+
+- **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
+- **Last run** shows the previous run's action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `CANCELLED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
+- **The six cells** start one action each with a click. Each has a one-line description:
+
+  | Cell | Tag | What it does |
+  | --- | --- | --- |
+  | Clear caches | root | Pick `~/.cache`, the package cache or both |
+  | Repair broken packages | root | Reinstalls packages with missing files |
+  | Delete old downloads | none | Files untouched for 30 days |
+  | Run topgrade (system update) | sudo | AUR audit, then a full update |
+  | Disable unused services | root | Enabled services that aren't running |
+  | Audit AUR packages | none | Read-only check against the AUR |
+
+  Details for each are on [[Actions]].
+
+**Tags** tell you before the click whether a password may follow:
+
+- `root`: archmaid runs the step as root through its polkit helper (see [[Security-Model]]).
+- `sudo`: the step runs as you and gets root through its own `sudo` (topgrade).
+- `asks`: the step has its own confirmation (for example the orphan list).
+- No tag: it runs as you, with no elevation.
+
+Picking a cell that needs a choice first, such as Clear caches, stays on the Overview while it measures and opens its pick over the page. The Run page only comes once there is a queue to run.
+
+![Clear caches: the pick opens over the Overview](images/clear-caches-pick.png)
+
+Both caches are measured first and the sizes are shown. The package-cache row warns that packages can't be reinstalled or downgraded without internet. If both caches are empty you get a "No cache to clear" notice instead.
+
+## The confirmation sheet
+
+Starting Full Cleanup (not a dry run) opens the gate: **Proceed with full cleanup?**
+
+![The Full Cleanup confirmation sheet](images/full-cleanup-gate.png)
+
+The left column lists the steps in order with the same tags as the Overview. The **Before you start** column on the right explains what will happen, for example how many steps run as root together, that orphans are shown for you to confirm, and that an AUR package that changed maintainer asks you first. Cancel ends the run before anything has run. Proceed starts it. Cancel is also what Escape and the window's close button answer.
+
+In a window under about 640 px wide the notes stack under the steps.
+
+## The Run page
+
+The Run page opens when a queue starts and shows the whole run.
+
+![A Full Cleanup running: step 2 is open and its output is coloured](images/run-live.png)
+
+- **Header:** the run's state (`Running · step 2 of 9`), when it started, an elapsed timer, counters (done, failed, skipped) and a segment bar with one segment per step.
+- **Timeline:** one row per step with a state marker, number, title, tag and state line (`Running`, `Done · 1.2 s`, `Failed`, `Skipped`, `Not authorised`). The running step, any failed step and the last step that ran are open and show their output; finished steps fold to a one-line summary once the next step starts. Click a step's title row to open or fold it by hand; that choice then sticks for the run.
+- **Live output** is the step's terminal output with colour kept: topgrade and pacman/yay colours show as the tool drew them. The view follows the newest line. Scroll up (wheel, scrollbar or arrow keys) to stop following; reaching the bottom again resumes.
+- **Stop** appears in the header bar only while a run is going. It stops the running step; what it already changed stays changed.
+
+### When the run is finished
+
+A real run that ends with a report replaces the live view with a summary (the "variant C" layout). See [[Run-Summary]] for what each part means.
+
+![A finished Full Cleanup with its summary](images/run-summary.png)
+
+- **Needs your attention** at the top: a headline plus the items that need you, such as *Restart recommended* or *1 new .pacnew*. A `.pacnew` row has a button that copies `sudo pacdiff` to the clipboard; archmaid does not run it.
+- **Packages:** how many were upgraded (and how many were AUR), what was installed and what was removed.
+- **Space freed:** a bar per cleaned area and the total, with a note when the package cache still holds a lot.
+- **Audit:** the AUR audit's findings, if there were any.
+- **Steps and output**, folded at the bottom: one click brings back the full timeline above.
+
+A dry run, and an action that is not a queue of steps, have no summary and show the timeline alone.
+
+## Dialogs
+
+Decisions come up as dialogs over the window, one at a time. Escape or the close button answers the safe choice (No, Cancel, Skip).
+
+- **Confirmations:** the gate above; the orphan list (the orphans, and what is removed along with them, in red); the Downloads list; and the AUR audit gate ("... changed maintainer since the last audit. Update anyway?"). The destructive ones default to No. A dry run shows a banner at the top.
+- **Pick lists:** Clear caches and Disable unused services show tick boxes with a note per row; nothing runs for an unticked row.
+- **Audit report:** the findings with their flags, and an Accept button when you may go on.
+- **Password dialogs** (there are three, and the dialog says which):
+  - up front, when the run needs `sudo` before it starts;
+  - mid-run, when topgrade or yay asks for `sudo`; the dialog names who asked;
+  - polkit, titled *Authorise archmaid's Root Steps*, when the root helper needs your authorisation.
+
+  ![archmaid's own polkit password dialog](images/password-dialog.png)
+
+  With a kept password, the dialog says archmaid holds it in memory for this run only. See [[Security-Model]] for what is kept and where.
+- **Quit question:** closing the window mid-run asks *Stop the run and quit?* (Keep Running or Stop and Quit).
+
+## Logs
+
+Every run keeps a folder of logs; Logs lets you read them without leaving the app.
+
+![The Logs page](images/logs.png)
+
+- **Runs** (left): one row per run folder, newest first, with the categories it holds. The newest runs are kept (see the Log folder card in Settings).
+- **Log** (right): pick a category with the toggles at the top (Topgrade, Orphan removal, AUR audit, Cleanup ...). Entries show their outcome and time; topgrade's output is split into collapsible sections.
+- The search button filters the open log. The folder button opens the run's folder in your file manager.
+- **Open in Logs** on the Overview jumps to the last run.
+
+Logs only reads; it never changes or deletes anything.
+
+## Settings
+
+![The Settings page](images/settings.png)
+
+Four cards, two to a line (one under about 720 px):
+
+- **Dry run:** a switch that makes every action a dry run. Dry runs log under `dryrun/` and ask for no authorisation.
+- **Downloads folder:** the folder *Delete old downloads* cleans. Leave it empty to find it automatically. Your home folder, or a folder above it, is refused.
+- **Topgrade config file:** **Open in editor** and **Show in folder** for topgrade's own config.
+- **Log folder:** where the runs are kept; **Open folder**.
+
+A setting applies to the next run. Under the cards, the page says where the settings file is saved and ends with the **About** line, which gives the build's version (for example `About: archmaid 2.1.0`). Quote that line when you report a bug. More on files and folders: [[Configuration-and-State]].
+
+## The narrow layout
+
+Under about 760 px wide the sidebar collapses. A button at the top left of the header (the sidebar icon) opens it as an overlay; picking a page or pressing Escape closes it. The status line moves to a bar under the content.
+
+![The Overview in a 600 px wide window](images/overview-narrow.png)
+
+- The hero's plan becomes one column with each tag under its step, and Run and Dry run first stack at the full width.
+- Cells are one or two to a line, depending on the width.
+- The finished summary becomes one column.
+- Logs shows one pane at a time: the run list first, then the log with a back button.
+- Dialogs shrink to fit, and their notes stack.
+
+![The finished summary in the narrow layout](images/run-summary-narrow.png)
+
+The window can go down to 360 px wide.
+
+## Dark theme
+
+The GUI follows the desktop's light or dark preference.
+
+![The Overview in the dark theme](images/overview-dark.png)
+
+## Keyboard
+
+Everything works without a mouse.
+
+| Where | Keys |
+| --- | --- |
+| Anywhere | `Tab` and `Shift+Tab` move between controls; `Enter` or `Space` presses the focused one |
+| Sidebar | `Up`/`Down` move, `Enter` opens the page |
+| Narrow sidebar overlay | `Escape` closes it |
+| Dialog | `Enter` presses the default button, `Escape` answers the safe choice |
+| Password dialog | type the password, `Enter` authenticates (the button stays off until something is typed) |
+| Run timeline | `Tab` enters the step list; `Up`/`Down` move between step rows; `Home`/`End` go to the first and last step; `Enter` or `Space` opens or folds the step |
+| Run output | `Home` jumps to the top; `Up` and `Page Up` stop the follow |
+
+## See also
+
+- [[Getting-Started]] for a first run
+- [[Actions]] for what each cell does
+- [[Run-Summary]] for the finished summary
+- [[Security-Model]] for the polkit helper and the password handling
+- [[Troubleshooting]] when something looks wrong

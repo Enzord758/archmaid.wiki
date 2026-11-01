@@ -1,0 +1,107 @@
+# Security model
+
+This page is for anyone who wants to know what archmaid runs as root, when it asks for your password, and why that is reasonable. It describes the code as of v2.1.1. The line-level notes are in the repo's [`docs/HANDOVER.md`](https://github.com/Enzord758/archmaid/blob/main/docs/HANDOVER.md) ("Decisions and landmines"). See also [[Home]].
+
+**In short:** archmaid itself runs as you. Root is reached only through `sudo` (TUI) or through one small, fixed-purpose helper behind polkit (GUI). It asks only after you have confirmed what it is about to do, stores no secret, and keeps a password only in locked memory for the length of one GUI run.
+
+## Two front ends, two ways to root
+
+| | TUI (`archmaid`) | GUI (`archmaid-gui`) |
+|---|---|---|
+| Root via | `sudo` | `pkexec` + `archmaid-helper`, authorised by polkit |
+| Prompt | archmaid's own password popup, checked before it reaches sudo | polkit's dialog (archmaid's own polkit text agent); topgrade's own sudo calls go through an askpass dialog |
+| Passwords per run | one | one (see [The kept password](#the-kept-password)) |
+
+### GUI: polkit and the root helper
+
+The helper, [`cmd/archmaid-helper`](https://github.com/Enzord758/archmaid/blob/main/cmd/archmaid-helper/README.md), is installed by the package at `/usr/lib/archmaid/archmaid-helper`, mode 0755 root, **never setuid**. It runs a fixed set of maintenance commands and nothing else. Each verb has its own polkit action in [`packaging/polkit/org.archmaid.helper.policy`](https://github.com/Enzord758/archmaid/blob/main/packaging/polkit/org.archmaid.helper.policy), matched on the exact helper path plus the verb.
+
+| Verb | What it does as root | Input it accepts | polkit |
+|---|---|---|---|
+| `check-files` | `pacman -Qk` (read-only) | nothing, or 1-256 installed package names | `auth_admin_keep` |
+| `paccache N` | `paccache -r -k N` | N from 1 to 9 | `auth_admin_keep` |
+| `vacuum-journal` | `journalctl --vacuum-time` | `1week`, `2weeks` or `1month` | `auth_admin_keep` |
+| `clean-tmp` | `systemd-tmpfiles --clean` | nothing | `auth_admin_keep` |
+| `paccache-wipe` | empties the package cache | nothing | `auth_admin` |
+| `remove-orphans` | `pacman -Rns` of the orphan plan | only the plan's hash; the plan is recomputed as root | `auth_admin` |
+| `repair` | reinstall packages with missing files | validated names, at the installed version only, whole transaction re-checked | `auth_admin` |
+| `disable-unit` | `systemctl disable --now` | `*.service` names, with a denylist | `auth_admin` |
+| `full-cleanup` | the fixed Full Cleanup sequence | strict flags only | `auth_admin` |
+
+How it is kept small:
+
+- **Strict arguments.** Every argument is checked against a fixed pattern or a short list before anything runs. Anything else exits with an error and runs nothing. Children are started by absolute path, never through a shell.
+- **Hardened start.** As root it refuses to run unless it sits at the install path in root-owned directories nobody else can write to. It clears its environment, sets umask 022 and `cwd /`, and closes inherited file descriptors.
+- **`auth_admin` vs `auth_admin_keep`.** Verbs that change something wider, or run a package transaction, use `auth_admin` and ask every time. A few read-only or tightly bounded verbs use `auth_admin_keep`: polkit then remembers the authorisation for about five minutes, for the scope of the agent that asked (in a graphical session, the login session), and other processes there can re-run *that same verb* without a prompt. The keep verbs are the ones where that is harmless: no free-form input and a bounded effect (the newest cached package version always stays, the last week of the journal is never removed). The policy file explains the reasoning per action.
+- **No inactive or remote sessions.** `allow_any` and `allow_inactive` are `no` everywhere.
+- **One dialog per Full Cleanup.** Full Cleanup's root steps (orphans, cache, `pacman -Sc`, tmpfiles, journal, file check) run as one helper call under one `full-cleanup` action, so you get one dialog, not one per step. The orphan list you confirmed is bound by its hash, and the helper recomputes it as root before removing anything. Trade-off: once the dialog is granted, Abort cannot stop the parts still to come.
+- **archmaid's own polkit agent.** The GUI registers its own agent for the duration of a helper call. It answers only prompts for `org.archmaid.helper.*` actions, for your own user, and only while a helper step runs. Its terminal is made exclusive, and nothing is written to it if another process still holds it.
+
+### TUI: sudo, and a wrapper so nothing prompts on the terminal
+
+The TUI primes `sudo` once and keeps the ticket alive during the run.
+
+- archmaid's own sudo steps run `sudo -A` with a private askpass, so a password prompt always goes through archmaid's popup. For the steps that need root (topgrade, yay, makepkg, hyprpm) the TUI also puts a private `sudo` wrapper first on their `PATH`. It calls the real sudo by absolute path with `-A`. Without it, those tools would prompt on the raw terminal underneath the full-screen UI. archmaid's process layer refuses to start a sudo that could prompt on the terminal.
+- When the TUI quits (q, Ctrl-C, SIGTERM, SIGHUP) it runs `sudo -k`, so your next `sudo` in that terminal asks again.
+
+The askpass socket and the wrapper live in a private 0700 directory under `XDG_RUNTIME_DIR`; without that variable askpass stays off (no `/tmp` fallback). `SUDO_ASKPASS` is given only to the steps that use sudo and stripped from everything else. A mid-run askpass request is answered only if it comes from the running sudo step: your uid, the same process (start time), archmaid's own binary, a sudo parent, inside the step's process tree.
+
+### Absolute paths and the PATH guard
+
+`su`, `sudo`, `pkexec`, `pkttyagent` and `topgrade` are started by absolute `/usr/bin` path ([`internal/sysbin`](https://github.com/Enzord758/archmaid/blob/main/internal/sysbin/sysbin.go)), whatever your `PATH` is. A `sudo` in `~/.local/bin` is never handed your password, and a test keeps bare names out of every privileged exec call.
+
+What topgrade, yay and makepkg start by name is out of archmaid's hands. For the GUI's kept password there is therefore a **PATH guard**: before a step that may use the askpass starts, archmaid scans the `PATH` the step will get for anything that could stand in for `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` ahead of the system's own file (a relative or empty `PATH` entry counts too). If it finds one, the kept password is switched off for the run and every prompt is a normal dialog. The scan is conservative, and the Proceed sheet says beforehand when the password will not be kept.
+
+## The kept password
+
+In the GUI, the first password you give during a run (at topgrade's askpass dialog or at polkit's) is kept, so the rest of that run does not ask again.
+
+- **Where:** one anonymous memory page outside the Go heap, locked with `mlock` so it is never swapped, and excluded from core dumps. It is never written to disk and never logged. If the page cannot be locked, nothing is kept and the run asks as usual.
+- **How long:** until the run ends in any way (finished, stopped, quit, killed), and at most 60 minutes. Every run starts with nothing, and the page is zeroed before it is released.
+- **Checked before use:** every answer, typed or kept, is first verified with `su` (which does not count against the faillock tally), so a wrong password is not sent on to sudo or polkit. A password that su refuses, a sudo that asks a second time, or a polkit failure drops it for the rest of the run, and you are asked instead.
+- **Answers without a dialog:**
+  - sudo requests that come from **topgrade or yay** only, with nothing else between them and the step (the whole chain is checked), from the running step's own process tree;
+  - polkit prompts for archmaid's own helper actions, as described above.
+- **Never answers:** anything run under makepkg or an AUR package's build script, or any other caller. Those get the normal dialog, which names the program asking. Read that line: a request that does not come from topgrade or yay is not archmaid's own.
+- **Turned off when:** the PATH guard finds a possible stand-in for sudo; su rejects it; a sudo process asks a second time; polkit refuses it; or the run ends. The TUI does not keep a password at all: it uses the sudo ticket described above.
+
+The front ends also switch off core dumps (the TUI is made non-dumpable, the GUI limits core files to one byte), and the askpass relay hands over the password only after the verifier has acknowledged it.
+
+## Confirm first, password second
+
+- **You confirm before you are asked.** A confirm or pick comes before any password. A single confirmed root step asks its confirm first, so "no" costs no password. A pick that starts with steps needing no root (Clear caches with both caches ticked clears `~/.cache` first) asks for the password only when the first root step is next. Clearing the user cache never needs root.
+- **Faillock.** On Arch, sudo and polkit run `pam_faillock` (by default three wrong passwords lock the account for ten minutes). archmaid reads your own faillock tally (read-only, no root) before it shows a password or polkit prompt. It warns when the next wrong password or a cancelled polkit dialog would lock you. If the account is already locked, it says so, with the time it unlocks, instead of prompting. Typed passwords are checked with `su` first, because a wrong `sudo -S` would otherwise burn two attempts.
+- **Three wrong passwords** end the attempt; the run continues without the root steps and is recorded as incomplete.
+- **Sudo ticket.** The TUI drops its sudo ticket on exit, as above.
+
+## What archmaid never does
+
+- **Store secrets.** No password, key or token on disk. Logs and state are in 0700/0600 directories and files and hold nothing secret; text from commands and from the AUR is sanitised before display.
+- **Use the network on its own,** apart from the AUR audit's RPC request and whatever the package managers it starts (pacman, topgrade, yay) do. The optional updates-check timer for the desktop widget runs `checkupdates` and `yay -Qua` as your user.
+- **Delete recklessly in Downloads.** The folder is resolved, never assumed (`/`, your home and its ancestors are refused). Age is judged by ctime in Go, not by `find`. Nothing is followed (a symlink is removed as the link, not its target), the cleaner never crosses a mount point, and each entry is re-checked right before it is removed.
+- **Use root for user data.** `~/.cache` and the downloads folder are handled as your user.
+- **Ship anything setuid.** The DMS widget only reads archmaid's state files.
+
+## The AUR audit
+
+Before topgrade in Full Cleanup and Run topgrade, archmaid looks up your installed AUR packages through the AUR RPC (20 second deadline in total) and compares them with a snapshot from the last accepted audit. The RPC exposes only the current maintainer, so the first audit just records a baseline.
+
+- **High findings** gate the update: a maintainer change, an orphaned package adopted by someone, an added co-maintainer. You get a named confirm in front of topgrade; "no" skips only the update and the cleanup carries on.
+- **Glances** are shown but do not gate: orphaned, co-maintainer removed, flagged out of date, 0 votes, and **modified in the last 72 hours**.
+- **The 72 h rule is a flag, not a hold.** archmaid only reports recent pushes. Holding back a risky AUR upgrade is yay's job: archmaid runs `topgrade` unattended and never sees a PKGBUILD. The 72 h constant mirrors a cooldown hook in the developer's own yay configuration, which is **not** shipped with archmaid. If you want a cooling-off period, configure it in yay yourself.
+- **Fails closed.** The snapshot is saved only when you accept (or nothing is high); a "no" or an abort keeps the alarm for next time. A corrupt snapshot gates topgrade instead of silently re-baselining. An unreachable AUR fails the audit step but never blocks the run.
+
+## Known residual risks
+
+Each is accepted and recorded in HANDOVER.
+
+- Code that topgrade itself starts with sudo (its configured commands) is answered like topgrade while a password is kept; archmaid trusts topgrade and yay as you configured them.
+- The TUI's sudo ticket is shared with everything in that terminal session during the run.
+- The typed password passes through ordinary process memory before it is wiped; a same-user process allowed to read your process memory could read it (`kernel.yama.ptrace_scope` decides that).
+- A file planted on `PATH` after the guard's scan, mid-run, is not caught.
+- `auth_admin_keep` verbs can be re-run by other processes in your session for about five minutes (bounded verbs only).
+- Orphan removal has a millisecond window that needs a concurrent root pacman.
+
+## Reporting a security issue
+
+Please do not open a public issue. Open a private security advisory on GitHub: on the repository's **Security** tab choose **Report a vulnerability**. Include the version, what you saw and, if you can, how to reproduce it.

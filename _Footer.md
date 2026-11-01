@@ -1,0 +1,1 @@
+[archmaid on GitHub](https://github.com/Enzord758/archmaid) · [Changelog](https://github.com/Enzord758/archmaid/blob/main/CHANGELOG.md) · Licence: [GPL-3.0-or-later](https://github.com/Enzord758/archmaid/blob/main/LICENSE) · Written largely by an AI agent, reviewed by a human.

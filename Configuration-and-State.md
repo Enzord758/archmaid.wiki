@@ -1,0 +1,77 @@
+# Configuration and State
+
+archmaid has almost no configuration file. What there is:
+
+## Command line (TUI)
+
+```
+archmaid [--dryrun] [--downloads <folder>] | --version
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--dryrun` | Log what each step would run instead of running it. No sudo, nothing changed. See [Getting Started](Getting-Started#1-try-a-dry-run-first). |
+| `--downloads <folder>` (or `--downloads=<folder>`) | The folder "Delete old downloads" cleans. |
+| `--version` | Print the build and exit 0, reading and writing nothing. |
+| `-h`, `--help` | Show the usage and exit. |
+
+`archmaid --version` prints, for example, `archmaid 2.0.0-3-g6ba8744`: the last tag, the commits since it and the commit (`archmaid rN.sha` when the build had no tag to describe from). The GUI shows the same under Settings, About.
+
+The GUI takes `--confirm fullcleanup` (opens on Full Cleanup's confirm; the widget uses it).
+
+## GUI settings
+
+The Settings page keeps two things in `~/.config/archmaid/gui.json` (mode 0600):
+
+- **Dry run**: show what each action would do and change nothing.
+- **Downloads folder**: a full path (starting with `/`), or empty for the default.
+
+The downloads folder is the first existing of: `--downloads` / the GUI setting, `$ARCHMAID_DOWNLOADS`, `XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs`, `~/Downloads`, `~/Download`.
+
+## Environment
+
+- **`NO_COLOR`** (set and not empty) turns off the colour archmaid asks the update tools for in the run output (topgrade, yay, the root helper's pacman). Logs and state files are always plain text.
+- **`VISUAL`**, **`EDITOR`**: the editor for Edit topgrade config (else `nano`).
+- **`ARCHMAID_DOWNLOADS`**: the downloads folder (see above).
+- **`TERMINAL`**: used by the [widget](DMS-Widget) to start the TUI.
+
+## The state folder: `~/.local/state/archmaid/`
+
+Private (folders 0700, files 0600). Nothing here needs root.
+
+| Path | What it is |
+| --- | --- |
+| `<YYYYMMDD-HHMM>/` | One folder per real run (a second run in the same minute gets a `-NN` suffix). Files per category: `topgrade.log`, `orphans.log`, `cleanup.log`, `audit.log`, plus check logs from the discovery actions. |
+| `dryrun/` | The one reused folder every dry run logs to. |
+| `last-run.json` | How the last real action ended. One record, overwritten each run. |
+| `aur-maintainers.json` | The AUR snapshot (maintainers and co-maintainers) the next audit compares against. |
+| `audit-state.json` | The high AUR findings you haven't accepted yet. |
+| `updates-cache.json` | Pending update counts, written by the [timer](DMS-Widget#the-timer). |
+
+### Run logs and the five kept runs
+
+Ordinary steps log only their failures. topgrade, the AUR audit and the steps that remove or overwrite something (orphans, cache and temp wipes, services, downloads, repair) log their outcome even on success. The **newest 5 run folders are kept**; the oldest goes when a real run writes its first entry, never at startup, and never because of a dry run. Read logs with View log in the TUI or the Logs page in the GUI. Logs are sanitised: terminal escapes from foreign output are stripped.
+
+### `last-run.json`
+
+```json
+{"v":1,"action":"fullcleanup","started":"...","finished":"...",
+ "outcome":"ok","steps_failed":0,"steps_skipped":0,"steps_refused":0,"dry_run":false,
+ "summary":{"upgraded":47,"aur":6,"freed_bytes":3328599654,"attention":["Restart recommended"]}}
+```
+
+- `action` is the menu id: `fullcleanup`, `clearcaches`, `repair`, `downloads`, `topgrade`, `services`, `auraudit` (older records may say `usercache` or `wipecache`).
+- `outcome`: `ok`, `failed`, `incomplete` (steps never ran because root was refused), `aborted`, `cancelled` (nothing ran), or `nothing-found` (the action looked and found nothing to do).
+- `summary` is the [run summary](Run-Summary) reduced to its headline numbers; it is absent when the run had nothing to report. A dry run writes `dryrun/last-run.json` instead and never touches this file.
+
+### `updates-cache.json`
+
+`{"v":2,"count":12,"repo":9,"aur":3,"aur_held":2,"checked":"..."}`. `aur` and `aur_held` are `null` when yay is missing or its check failed.
+
+### The AUR snapshot
+
+`aur-maintainers.json` is what makes the audit notice a takeover: it compares the AUR's current maintainers with the ones your previous audit saved. Leave it alone. A corrupt snapshot is flagged as a high finding, not treated as a first audit, and if you delete it the next audit only records a new baseline, so a takeover that happened in between would pass without a warning.
+
+## Cleaning up
+
+Run folders, `dryrun/` and the cache files are safe to delete; archmaid recreates what it needs.

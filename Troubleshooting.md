@@ -1,0 +1,57 @@
+# Troubleshooting
+
+## Why was my password asked twice?
+
+- **TUI.** One popup up front covers the run. It comes back mid-run only when something needs to re-authenticate (your sudo ticket lapsed during a long update, or `timestamp_timeout=0` is set), and the popup **names the program that asked**. With Clear caches, if you tick both rows, `~/.cache` is cleared first and the password is asked right before the package cache.
+- **GUI.** One prompt per run, kept in memory for that run only. A second prompt means something *other than archmaid's own steps* asked, and it appears in the desktop dialog with its own name (a `sudo` inside an AUR package's build, for example). The GUI keeps nothing for a run if `PATH` has a `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` (or a relative entry) before `/usr/bin/sudo`: then every prompt asks you, and the run's output and the topgrade log name the file.
+
+## A `sudo` prompt showed up in my terminal
+
+In the TUI nothing should ever prompt on the raw terminal; sudo asks through archmaid's popup. If you see a bare prompt, you are probably running an old `install.sh` build or a step outside archmaid. Check that `command -v archmaid` prints `/usr/bin/archmaid` and see [Installation](Installation#upgrading).
+
+## "Not authorised" or no password dialog in the GUI
+
+The GUI needs a polkit agent to ask for root. It registers polkit's own text agent, `pkttyagent` (in the `polkit` package). If that is missing it falls back to your desktop's agent (for example polkit-gnome) and says so in the status line. With neither, root steps end as "Not authorised". Install `polkit` (a dependency of `archmaid-git`) and make sure your desktop runs a polkit agent.
+
+## "Account locked" or a faillock warning
+
+archmaid checks every password with `su` first, so a typo costs no `pam_faillock` attempt. The GUI also reads the faillock state: on a locked account it doesn't ask, and when one more failure would lock the account it warns you first. After three wrong passwords in the TUI, the steps that need root are skipped and the run ends as *incomplete*.
+
+## "No cache to clear"
+
+[Clear caches](Actions#clear-caches) measured both `~/.cache` and the package cache and found both empty, so there is nothing to pick. If a cache couldn't be measured, the message says why (for example `paccache` missing: install `pacman-contrib`). `~/.cache` ignores hidden entries, so a folder holding only dot entries counts as empty.
+
+## The AUR audit flags a maintainer change
+
+The audit compares every AUR package's current maintainer and co-maintainers with your previous audit. A high finding ("changed maintainer", "adopted by ...", "co-maintainer ... added") means someone else can now push to that package, which is exactly how an adopt-then-push takeover works.
+
+1. Open the package's AUR page and its recent commits. Check who the new maintainer is and what the latest push changed.
+2. If it is legitimate, accept it: answer **yes** at the update gate, or press `a` on the audit report in the TUI. The snapshot is then updated and the package is not flagged again.
+3. If you are unsure, say no. Declining skips only the update; the rest of Full Cleanup still runs.
+
+A finding stays flagged on every audit until accepted. The first audit only records the baseline. An unreadable snapshot is also flagged high; don't just delete it (see [Configuration and State](Configuration-and-State#the-aur-snapshot)).
+
+## The widget doesn't update
+
+- The pill shows nothing at 0 or unknown. Check that the timer is on: `systemctl --user status archmaid-updates-check.timer`, and enable it with `systemctl --user enable --now archmaid-updates-check.timer`.
+- The count needs `checkupdates` (`pacman-contrib`, `fakeroot`). When you are offline the old file stays; a count older than 3 days shows as unknown.
+- The widget isn't listed in DMS Settings: DMS doesn't rescan plugins while it runs. Restart DMS once, then enable it under Plugins and add it to the bar.
+- After an archmaid update the popout lacks a new line: restart DMS or run `dms ipc call plugins reload archmaid`.
+- The widget reads `~/.local/state/archmaid/`; a dry run never changes it.
+- "Run Full Cleanup" does nothing: if `archmaid-gui` isn't on `PATH` it needs `$TERMINAL` in DMS's session environment. See [DMS Widget](DMS-Widget).
+
+## There are no colours (or too many)
+
+The tools archmaid runs write into a pipe, so it asks topgrade and yay for colour itself. `NO_COLOR` (set and not empty) turns that off. Colour in topgrade's own sub-tools depends on whether they honour `CLICOLOR_FORCE`. Logs are always plain text.
+
+## Where are the logs?
+
+`~/.local/state/archmaid/<YYYYMMDD-HHMM>/`, one file per category, and the newest 5 runs are kept. Dry runs log to `~/.local/state/archmaid/dryrun/`. In the TUI use View log (or `l` on the summary screen); in the GUI use the Logs page; the widget's **Log folder** button opens the folder. See [Configuration and State](Configuration-and-State#the-state-folder-localstatearchmaid).
+
+## Full Cleanup didn't remove the package cache
+
+By design: it trims to the 3 newest versions of each package. To empty it, use [Clear caches](Actions#clear-caches) and tick "Entire package cache".
+
+## Still stuck?
+
+Run a [dry run](Getting-Started#1-try-a-dry-run-first) to see what a step would do, read the run's log, and open an issue at <https://github.com/Enzord758/archmaid/issues> with the log text (look through it for anything private first).
