@@ -50,6 +50,11 @@ When the widget has the list of pending packages, the Updates row ends in a chev
 
 - It starts with "checked 17 min ago", then groups: **Repo**, **AUR** and **Held · cooldown 72 h**.
 - Each row shows the name and "old → new". A repo package that is worth a restart is tagged `restart` (the kernel, systemd, mesa and the nvidia family) and listed first. A held AUR update shows how long it has been out, for example `held 1d9h`.
+
+![The same list scrolled to the end: the AUR group, then "Held · cooldown 72 h" with held 2d4h and held 1d9h tags; a long epoch version shows only its new version](images/widget-update-list-held.png)
+
+*Scrolled to the end: a long version such as go's `2:1.26.2-1` keeps only the new one.*
+
 - The list is at most 8 rows high and then scrolls. If the file listed fewer packages than it counted, the foot says "and N more not shown".
 - It is read-only: nothing in it opens or runs anything.
 - It shows only while the count is fresh (under 3 days). With an older file, or one that has no list, the row has no chevron and does nothing.
