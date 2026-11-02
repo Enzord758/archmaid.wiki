@@ -102,7 +102,7 @@ Decisions come up as dialogs over the window, one at a time. Escape or the close
 
   ![archmaid's own polkit password dialog](images/password-dialog.png)
 
-  The dialog shows the action's own message, for example "Authentication is required to install packages built from the AUR...", followed by the polkit action id. That holds for the older actions (Repair and so on) too.
+  The dialog shows the action's own message, for example "Authentication is required to install packages built from the AUR. They are not signed, and their install scripts run as root", followed by the polkit action id. That holds for the older actions (Repair and so on) too.
 
   With a kept password, the dialog says archmaid holds it in memory for this run only. See [[Security-Model]] for what is kept and where.
 - **Quit question:** closing the window mid-run asks *Stop the run and quit?* (Keep Running or Stop and Quit).
