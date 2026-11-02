@@ -6,6 +6,7 @@
 - [Actions](Actions)
 - [Run Summary](Run-Summary)
 - [GUI Tour](GUI-Tour)
+- [Packages](Packages)
 - [DMS Widget](DMS-Widget)
 - [Configuration and State](Configuration-and-State)
 - [Troubleshooting](Troubleshooting)

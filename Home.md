@@ -9,7 +9,7 @@ archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it update
 | Part | What it is |
 | --- | --- |
 | **`archmaid`** | A terminal UI (Bubble Tea, Tokyo Night colours). Root comes from `sudo`; the password is typed into the TUI, never on the raw terminal. |
-| **`archmaid-gui`** | A GTK4/libadwaita window with Overview, Run, Logs and Settings pages. Root steps go through **polkit** to a small root helper. |
+| **`archmaid-gui`** | A GTK4/libadwaita window with Overview, Packages, Run, Logs and Settings pages. Root steps go through **polkit** to a small root helper. |
 | **`archmaid-helper`** | The root helper at `/usr/lib/archmaid/archmaid-helper`. It is never setuid; polkit (`pkexec`) is the only way to root. See [Security Model](Security-Model). |
 | **DMS widget** | A [DankMaterialShell](https://github.com/duxlabs-dev/dux-shell) bar widget: pending updates (with an unfoldable list), the last run, AUR findings. It only reads state files. See [DMS Widget](DMS-Widget). |
 
@@ -21,6 +21,7 @@ Arch and CachyOS users who want routine maintenance (update, trim caches, remove
 
 - **Full Cleanup**: AUR audit, topgrade update, package cache trim, orphan removal, AUR cache, temp files, journal and an integrity check, in a fixed order.
 - **Clear caches**: measure `~/.cache` and the package cache, then tick what to clear.
+- **Packages** (GUI): search the repositories and the AUR, install and remove from a confirm sheet; an AUR package is built as you after you have read its PKGBUILD. See [Packages](Packages).
 - **Repair broken packages**, **Delete old downloads**, **Disable unused services**, **Audit AUR packages**, **Run topgrade**.
 - An **end-of-run summary**: packages changed, space freed per area, what needs your attention (a restart, new `.pacnew` files, an AUR warning). See [Run Summary](Run-Summary).
 - **Logs** of the last five runs, and a state file the widget reads.
@@ -48,6 +49,7 @@ Then try the same in the GUI: Settings, Dry run. Details in [Installation](Insta
 - [Actions](Actions): every action, what needs root, what it asks first.
 - [Run Summary](Run-Summary): reading the end-of-run summary.
 - [GUI Tour](GUI-Tour): the GUI page by page.
+- [Packages](Packages): search, install and remove packages, the AUR review.
 - [DMS Widget](DMS-Widget): the bar widget.
 - [Configuration and State](Configuration-and-State): settings, logs, state files, flags.
 - [Troubleshooting](Troubleshooting): common questions.

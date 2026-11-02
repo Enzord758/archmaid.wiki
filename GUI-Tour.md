@@ -1,6 +1,6 @@
 # GUI Tour
 
-A walk through the `archmaid-gui` window, page by page. The window has a sidebar on the left and four pages: **Overview**, **Run**, **Logs** and **Settings**. Nothing starts until you press something, and every run that changes the system goes through a confirmation sheet first.
+A walk through the `archmaid-gui` window, page by page. The window has a sidebar on the left and five pages: **Overview**, **Packages**, **Run**, **Logs** and **Settings**. Nothing starts until you press something, and every run that changes the system goes through a confirmation sheet first.
 
 The screenshots come from a demo build with a stub backend and made-up data: they show the layout, not a real machine. For what each action does, see [[Actions]]. For installing and starting the GUI, see [[Installation]] and [[Getting-Started]].
 
@@ -8,7 +8,7 @@ The screenshots come from a demo build with a stub backend and made-up data: the
 
 ## The sidebar
 
-- **Overview, Run, Logs, Settings** switch the page. Which one is selected follows the page you are on.
+- **Overview, Packages, Run, Logs, Settings** switch the page. A badge on **Packages** counts the packages on the install or removal list. Which one is selected follows the page you are on.
 - A badge on **Run** shows progress while something runs (`04/09`: step 4 of 9) and `done` once the run has finished.
 - **System** holds three meters: *Disk free* (of the disk), *RAM available* (of the total) and *Package cache* (its size against the disk). In a window under about 480 px high the meters are hidden.
 - At the bottom is the status line: what archmaid is doing (`Ready`, `Running`, `Waiting...`, `Finished: completed`) plus the free disk space.
@@ -44,6 +44,14 @@ Picking a cell that needs a choice first, such as Clear caches, stays on the Ove
 ![Clear caches: the pick opens over the Overview](images/clear-caches-pick.png)
 
 Both caches are measured first and the sizes are shown. The package-cache row warns that packages can't be reinstalled or downgraded without internet. If both caches are empty you get a "No cache to clear" notice instead.
+
+## Packages
+
+The **Packages** page searches the repositories and the AUR, shows a package's details, and installs or removes packages through a confirm sheet. Search is on the left (the Installed view is the other tab), details on the right; below 760 px it becomes a drill-in. A light **Install list** tray at the bottom gathers packages before **Review and install**.
+
+![The Packages page: search results and details](images/packages-search.png)
+
+Every install or removal asks for your password, an AUR package is built as you after you have read its PKGBUILD, and Install is blocked while updates are waiting. All of it is in [[Packages]].
 
 ## The confirmation sheet
 
@@ -163,6 +171,7 @@ Everything works without a mouse.
 
 - [[Getting-Started]] for a first run
 - [[Actions]] for what each cell does
+- [[Packages]] for searching, installing and removing packages
 - [[Run-Summary]] for the finished summary
 - [[Security-Model]] for the polkit helper and the password handling
 - [[Troubleshooting]] when something looks wrong

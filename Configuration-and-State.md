@@ -47,6 +47,7 @@ Private (folders 0700, files 0600). Nothing here needs root.
 | `aur-maintainers.json` | The AUR snapshot (maintainers and co-maintainers) the next audit compares against. |
 | `audit-state.json` | The high AUR findings you haven't accepted yet. |
 | `updates-cache.json` | Pending update counts and the list of packages, written by the [timer](DMS-Widget#the-timer). |
+| `aur-reviewed.json` | The commit of each AUR package you last reviewed on the [[Packages]] page (package base to commit). Written after a successful install; the next review's "Changes" diff starts from it. Delete it and every AUR package is reviewed in full again. |
 
 ### Run logs and the five kept runs
 
@@ -81,6 +82,13 @@ Ordinary steps log only their failures. topgrade, the AUR audit and the steps th
 ### The AUR snapshot
 
 `aur-maintainers.json` is what makes the audit notice a takeover: it compares the AUR's current maintainers with the ones your previous audit saved. Leave it alone. A corrupt snapshot is flagged as a high finding, not treated as a first audit, and if you delete it the next audit only records a new baseline, so a takeover that happened in between would pass without a warning.
+
+## The AUR cache and the staging folder
+
+| Path | What it is |
+| --- | --- |
+| `~/.cache/archmaid/aur/<package base>/` | The Packages page's AUR work, as you (0700): the package's git repository, and `out/` with the built packages. Fetched even in a dry run. Safe to delete; the next install fetches again (the review then has no earlier commit to compare with unless `aur-reviewed.json` still has it). |
+| `/var/cache/archmaid/staging/run-*` | Root only (0700). `pkg-install-local` copies the built packages here to install them and removes the folder when it ends, whatever happened. Only a killed run leaves one; the next run removes it. |
 
 ## Cleaning up
 
