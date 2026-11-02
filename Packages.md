@@ -17,12 +17,14 @@ Type a name or a word from the description in the box.
 
 The page never refreshes the package lists (no `pacman -Sy`). It tells you how old they are on the confirm sheet ("Package lists are 3 h old"); a system update refreshes them. A list older than a week is shown as a warning.
 
+The page does re-read pacman's database (what is installed, and the details of the selected package) after every run it starts, after a topgrade or Full Cleanup, and whenever the page is shown. A package that pacman installed or removed outside archmaid therefore appears without a restart.
+
 ## Details
 
 Click a package to see its details on the right. Below 760 px the page is a drill-in instead: the list first, the details after a click, with a back button.
 
 - Repo, version, download and installed size, licence, and for an installed package why it is installed (explicitly or as a dependency) and what requires it. The package's web address is shown as text.
-- **Dependencies** (with `installed` or `pulled in` per dependency) and **Optional dependencies**. Optional ones are never installed for you.
+- **Dependencies** (with `installed` or `pulled in` per dependency; a dependency counts as installed when an installed package provides it, whether by name or as a provide such as `libcap.so` or `sh`) and **Optional dependencies**. Optional ones are never installed for you.
 - **For an AUR package**: maintainer (or "orphaned"), votes, the date it was last modified and whether it is flagged out of date. This comes from one extra AUR request when you select it ("Loading the AUR details...").
 
 Every text from the repos and the AUR is cleaned of control characters before it is shown.
@@ -31,7 +33,7 @@ Every text from the repos and the AUR is cleaned of control characters before it
 
 **Install** on the details goes straight to the confirm sheet. **Add to list** (the round `+` in a row works too) gathers packages first. The **Install list** at the bottom of the page shows the names; the badge on the sidebar's Packages entry counts them. At most 32 names go in one run.
 
-A list is either installs or removals, never both: "Installs only. Removals are a separate run." **Review and install** opens the sheet.
+A list is either installs or removals, never both: "Installs only. Removals are a separate run." The same goes for AUR and repository packages, which can't share a list. When a package can't join for one of these reasons, the notice carries **Clear the list and add this**: one click empties the list and adds the package. **Review and install** opens the sheet.
 
 ![The confirm sheet for a repository install](images/packages-sheet-repo.png)
 
@@ -40,8 +42,8 @@ A list is either installs or removals, never both: "Installs only. Removals are 
 It is the same kind of sheet as Full Cleanup's gate, and **Cancel is the default**.
 
 - **Will be installed** lists the whole transaction, not only what you picked: the packages, their dependencies that are missing (tagged `dependency`), each with its repo, plus the download size and what it takes on disk. archmaid asks pacman (`-Sp`) for this, as you, without root.
-- **Before you start** says what will happen: it runs as root after you authorise it and can't be stopped once started, how many password prompts to expect, how old the package lists are, and any warnings (a plan above 30 packages, for instance).
-- **Install** asks for your password in polkit's dialog, **every run**. One authorisation covers the whole list.
+- **Before you start** says what will happen: it runs as root after you authorise it and can't be stopped once started, how many password prompts to expect (none in a dry run), how old the package lists are, and any warnings (a plan above 30 packages, for instance).
+- **Install** asks for your password in polkit's dialog, **every run** (a dry run asks none). One authorisation covers the whole list.
 
 archmaid does not run `pacman -Sy`, `--overwrite` or `-dd`, and it never installs a group or a provider by name: each name must exist in a repository exactly as typed.
 
@@ -50,7 +52,7 @@ archmaid does not run `pacman -Sy`, `--overwrite` or `-dd`, and it never install
 archmaid refuses before the sheet shows, so you never confirm something that would be refused later.
 
 - **Updates are pending.** Arch doesn't support installing on a partly updated system. When your last updates check found repository updates (the page reads the same file as the widget; it counts for 24 hours), the page shows **"N updates are waiting"** with **Update system first**, and Install is disabled. The button starts **Run topgrade**, the usual gate and Run page. When that run ends, the page re-reads the check and Install is enabled again; the install list is kept. AUR-only updates don't block. The helper also checks `pacman -Qu` itself, so a stale or missing cache doesn't let it through: the sheet then says "Update the system first".
-- **A conflict or replacement.** A package that replaces or conflicts with an installed one (`gvim` replacing `vim`) is refused with the names: remove the old package first, then install the new one, as two runs. An item that would be an upgrade of an installed package also counts as an update.
+- **A conflict or replacement.** A package that replaces or conflicts with an installed one (`gvim` replacing `vim`) is refused with the names, for example "remove vim first, then install gvim.": remove the old package first, then install the new one, as two runs. An item that would be an upgrade of an installed package also counts as an update.
 - **Not found.** The name isn't in a repository.
 - **pacman is busy.** Another package operation or pacman itself is running; try again when it is done.
 - **The list changed.** Between your confirm and the root step the plan was recomputed and came out different (a repo was synced, say). Nothing was installed. The page shows the new plan: **Review again**.
@@ -61,12 +63,12 @@ archmaid refuses before the sheet shows, so you never confirm something that wou
 
 In the **Installed** view (below), the `-` on a row adds the package to the **removal list**; **Review and remove** opens the sheet.
 
-- **`pacman -Rs` by default**: the package and the dependencies nothing else needs. The sheet lists everything that goes. A box, **Also delete config files**, makes it `-Rns`. archmaid never uses `-Rc` or `-Rdd`.
-- **Protected packages are never removed**, neither as a target nor through the cascade: `base`, `filesystem`, `glibc`, `bash`, `coreutils`, `util-linux`, `systemd`, `pacman`, `archlinux-keyring`, `sudo`, `polkit`, the kernels (the running one and every installed one), `mkinitcpio`, `dracut`, the bootloaders, what `base` depends on, and anything named `archmaid*`. Their rows are greyed out with a reason. If the cascade of something else would reach one, the whole removal is refused and names it.
-- **"Other packages need it"**: pacman itself would refuse, so the sheet does too.
+- **`pacman -Rs` by default**: the package and the dependencies nothing else needs. The sheet lists everything that goes. A box, **Also delete config files**, makes it `-Rns` (the plan is read with `-Rs`, because pacman refuses `-Rns` together with `--print`; the run itself uses `-Rns`). archmaid never uses `-Rc` or `-Rdd`.
+- **Protected packages are never removed**, neither as a target nor through the cascade: `base`, `filesystem`, `glibc`, `bash`, `coreutils`, `util-linux`, `systemd`, `pacman`, `archlinux-keyring`, `sudo`, `polkit`, the kernels (the running one and every installed one), `mkinitcpio`, `dracut`, the bootloaders, what `base` depends on, and anything named `archmaid*`. Their rows are greyed out with the reason "System-critical: archmaid does not remove it." The list comes from the helper (`plan-protected`, read-only, no password), so it is the one the removal itself enforces; a built-in list is only the fallback. The targets are checked against it before pacman is asked about the cascade. If the cascade of something else would reach one, the whole removal is refused and names it.
+- **Still needed**: pacman itself would refuse, so the sheet does too, and says which package needs it ("X is still needed by Y.").
 - **Orphans aren't removed here.** Full Cleanup removes them (see [[Actions]]); their row says so.
 - Removals are never blocked by pending updates.
-- The password is asked every run, as for an install.
+- The password is asked every run, as for an install (except in a dry run).
 
 ## AUR packages
 
@@ -87,9 +89,11 @@ The AUR holds packages that anybody can upload. **"Not reviewed by Arch"** means
 
 ![The AUR sheet: the plan, the notes and the PKGBUILD review](images/packages-sheet-aur.png)
 
-**Two password prompts, or one.** The repository dependencies of an AUR package (including what it needs only to build) are installed first, as dependencies, with their own plan and prompt. The AUR packages follow in a second prompt. The sheet says "2 password prompts: first for the repo dependencies, then for the AUR packages." up front; when no repo dependency is missing there is one. AUR packages that depend on each other are built in order and installed together; an AUR package that needs another only to *build* is refused.
+**Two root steps, one or two passwords.** The repository dependencies of an AUR package (including what it needs only to build) are installed first, as dependencies, with their own plan. The AUR packages follow in a second root step. The sheet says so up front. When the GUI keeps the password for the run, it says "You're asked for your password once", because the second step is answered with the kept password (see [[Security-Model]]); when it can't keep it, "up to twice". When no repo dependency is missing there is one step and one prompt, and in a dry run none. AUR packages that depend on each other are built in order and installed together; an AUR package that needs another only to *build* is refused.
 
-**Remembered.** After a successful install archmaid remembers the commit you reviewed in `~/.local/state/archmaid/aur-reviewed.json` (see [[Configuration-and-State]]); that is what "Changes" compares against next time.
+**A failed step stops the run.** Every later step is skipped, never started: a failed fetch or pin cannot lead to a build, and a failed build cannot lead to an install. The run ends as failed.
+
+**Remembered.** Only after a successful install, in the step "Recording what you reviewed", archmaid remembers the commit you reviewed in `~/.local/state/archmaid/aur-reviewed.json` (see [[Configuration-and-State]]); that is what "Changes" compares against next time.
 
 **What it can't do.** archmaid can't tell a good package from a bad one. A package is unsigned, installs files anywhere and may run a script as root. The review, the audit and your tick are the protection. If you doubt a package, don't install it.
 
@@ -100,27 +104,31 @@ Press **Installed** above the search box.
 ![The Installed view with its four tabs](images/packages-installed.png)
 
 - **Explicit**, **Dependencies**, **Orphans** and **Foreign** (installed from no repository: the AUR and local builds), each with a count. A filter narrows the list; at most 150 rows are shown, with a note to filter when there are more.
-- Each row: name, version, size, repo tag, `update` when the repos have a newer version, `foreign`. The `-` adds it to the removal list; protected and orphan rows are greyed with the reason.
+- Each row: name, version, size, repo tag, `update` when the repos have a newer version, `foreign`. The `-` adds it to the removal list; protected and orphan rows are greyed with the reason (protected: "System-critical: archmaid does not remove it.").
 - Orphans and updates here follow pacman's own rules (`-Qdt`, `-Qm`, `-Qu`); the helper makes the final call.
 
 ## After the run
 
-The Run page shows the transaction as pacman prints it, then a short summary: "Packages installed" or "removed", with the counts (read from `pacman.log`, like any run summary: see [[Run-Summary]]).
+The Run page shows the transaction as pacman prints it, then a short summary: "Packages installed" or "Packages removed", with the counts and the size change ("uses 12.4 MiB more" or "frees 3.1 MiB"), read from `pacman.log` like any run summary: see [[Run-Summary]]. A dry run and a run that failed before changing anything have no summary.
 
 ![The finished run's summary](images/packages-summary.png)
 
-The run is logged with the other runs (see [[Configuration-and-State]]).
+The run is logged with the other runs (see [[Configuration-and-State]]), and its `last-run.json` carries `summary.installed` and `summary.removed`.
+
+A Packages run stops at its first failed step; the steps after it show as Skipped. The **Stop** button is hidden while the sheet or the prompt is up and while the root step runs, because none of those can be stopped.
 
 ## Dry run
 
-With **Settings, Dry run** on, nothing is installed or removed: the root steps only print the command they would run, and the AUR build steps are skipped. The plan is still read for real, and an AUR package's repository is still fetched into `~/.cache/archmaid/aur` so you can read its review. Use it to see what a list would do.
+With **Settings, Dry run** on, nothing is installed or removed and no password is asked: the root steps only print the command they would run, and the AUR build steps are skipped. The plan is still read for real, and an AUR package's repository is still fetched into `~/.cache/archmaid/aur` so you can read its review. Use it to see what a list would do.
 
 ## Troubleshooting
 
 - **"Packages are not available in this build"** or **"The package lists couldn't be read"**: the page needs a package engine and pacman's databases. The second names the file or setting that failed; check that `/etc/pacman.conf` is readable.
 - **Install is greyed out and the banner says updates are waiting.** Press **Update system first**. If you just updated, wait a moment: the page re-reads the check every couple of seconds. If it still says so while `pacman -Qu` is empty, the check file is older than your last sync; run the update check again (see [[DMS-Widget]] for the timer).
-- **"It replaces an installed package"** (or "would remove"). Remove the old package first in its own run, then install.
+- **"It replaces an installed package"** (or "would remove"). The message names both packages ("remove vim first, then install gvim."). Remove the old one in its own run, then install.
+- **I can't add a package to the list.** The list holds AUR or repository packages, installs or removals, not a mix. Use **Clear the list and add this** in the notice, or empty the list yourself.
 - **"It would remove a protected package."** Intended: that package would take the system with it. The names are listed.
+- **The page shows old versions or misses a package I installed with pacman.** It re-reads the database after runs and whenever the page is shown; switch to another page and back.
 - **"The list changed. Review again."** The databases changed between the sheet and the run. Nothing was installed; press **Review again**.
 - **"pacman is busy."** Another pacman (or archmaid) holds the database lock. Wait, or look for a `db.lck` that a crash left behind.
 - **"AUR unreachable."** The search term is only sent after a pause and only when it has two characters; check your network and press **Try again**. Repository results are unaffected.

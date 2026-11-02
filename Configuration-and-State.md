@@ -63,7 +63,7 @@ Ordinary steps log only their failures. topgrade, the AUR audit and the steps th
 
 - `action` is the menu id: `fullcleanup`, `clearcaches`, `repair`, `downloads`, `topgrade`, `services`, `auraudit` (older records may say `usercache` or `wipecache`).
 - `outcome`: `ok`, `failed`, `incomplete` (steps never ran because root was refused), `aborted`, `cancelled` (nothing ran), or `nothing-found` (the action looked and found nothing to do).
-- `summary` is the [run summary](Run-Summary) reduced to its headline numbers; it is absent when the run had nothing to report. A dry run writes `dryrun/last-run.json` instead and never touches this file.
+- `summary` is the [run summary](Run-Summary) reduced to its headline numbers (a Packages run has `installed` and `removed`, counts of packages, in place of `upgraded`); it is absent when the run had nothing to report. A dry run writes `dryrun/last-run.json` instead and never touches this file.
 
 ### `updates-cache.json`
 

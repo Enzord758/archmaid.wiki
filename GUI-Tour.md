@@ -51,7 +51,7 @@ The **Packages** page searches the repositories and the AUR, shows a package's d
 
 ![The Packages page: search results and details](images/packages-search.png)
 
-Every install or removal asks for your password, an AUR package is built as you after you have read its PKGBUILD, and Install is blocked while updates are waiting. All of it is in [[Packages]].
+Every install or removal asks for your password (a dry run asks none), an AUR package is built as you after you have read its PKGBUILD, and Install is blocked while updates are waiting. All of it is in [[Packages]].
 
 ## The confirmation sheet
 
@@ -102,6 +102,8 @@ Decisions come up as dialogs over the window, one at a time. Escape or the close
 
   ![archmaid's own polkit password dialog](images/password-dialog.png)
 
+  The dialog shows the action's own message, for example "Authentication is required to install packages built from the AUR...", followed by the polkit action id. That holds for the older actions (Repair and so on) too.
+
   With a kept password, the dialog says archmaid holds it in memory for this run only. See [[Security-Model]] for what is kept and where.
 - **Quit question:** closing the window mid-run asks *Stop the run and quit?* (Keep Running or Stop and Quit).
 
@@ -149,7 +151,7 @@ The window can go down to 360 px wide.
 
 ## Dark theme
 
-The GUI follows the desktop's light or dark preference.
+The GUI follows the desktop's light or dark preference. In the light theme the tags and state text use darker colours so they read at a contrast of at least 4.5:1; the dark theme is unchanged.
 
 ![The Overview in the dark theme](images/overview-dark.png)
 

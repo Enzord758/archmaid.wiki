@@ -3,7 +3,7 @@
 ## Why was my password asked twice?
 
 - **TUI.** One popup up front covers the run. It comes back mid-run only when something needs to re-authenticate (your sudo ticket lapsed during a long update, or `timestamp_timeout=0` is set), and the popup **names the program that asked**. With Clear caches, if you tick both rows, `~/.cache` is cleared first and the password is asked right before the package cache.
-- **GUI.** One prompt per run, kept in memory for that run only. A second prompt means something *other than archmaid's own steps* asked, and it appears in the desktop dialog with its own name (a `sudo` inside an AUR package's build, for example). The GUI keeps nothing for a run if `PATH` has a `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` (or a relative entry) before `/usr/bin/sudo`: then every prompt asks you, and the run's output and the topgrade log name the file.
+- **GUI.** One prompt per run, kept in memory for that run only. An AUR install with missing repo dependencies has two root steps, but the second is answered with the kept password, so you are asked once (the sheet says "once" or "up to twice", and a dry run asks nothing). A second prompt means something *other than archmaid's own steps* asked, and it appears in the desktop dialog with its own name (a `sudo` inside an AUR package's build, for example). The GUI keeps nothing for a run if `PATH` has a `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` (or a relative entry) before `/usr/bin/sudo`: then every prompt asks you, and the run's output and the topgrade log name the file.
 
 ## A `sudo` prompt showed up in my terminal
 
