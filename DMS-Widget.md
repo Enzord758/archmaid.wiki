@@ -18,18 +18,47 @@ The pill re-reads the state files every 60 seconds. It is bar-only (no control-c
 
 ## The popout
 
-Click the pill.
+Click the pill. The popout says the state in words first, then gives the numbers.
 
-- **LAST RUN**: the action's name, an outcome tag (OK, FAILED, INCOMPLETE, ABORTED, CANCELLED), the time ("Mon 5 Oct, 00:45 · 17 h ago") and a note for a failed, refused or stale run. From the [run summary](Run-Summary), a line such as "47 upgraded · 3.1 GiB freed" and, only when something needs you, a warning line such as "⚠ Restart recommended · 1 new .pacnew". An older record without a summary shows neither line.
-- **UPDATES**: the count, then "9 repo · 3 AUR (2 held, <72h) · checked 5 min ago". AUR updates younger than 72 hours are *held* and not counted (they match a yay cooldown hook, if you use one; archmaid only counts them); "AUR unknown" when yay is missing or its check failed. A count older than 3 days is shown as unknown.
-- **AUR**: how many packages were audited and up to 5 unacknowledged high findings ("+N more").
+![The widget popout under the bar pill, a demo with made-up data: the hero "Restart recommended", the run's numbers, and the Last run, Updates and AUR rows](images/widget-popout.png)
+
+*A demo from a test machine, with made-up data.*
+
+- **The hero** is the box with corner marks at the top. A small line says "LAST RUN · 17 H AGO". Below it, in a state colour, is the one thing that matters most: "Last run failed", "2 AUR warnings", "No cleanup for 16 days", "Restart recommended", "10 updates waiting" or "Everything is up to date". "No data yet" means no state file is readable. A line under it adds what the headline leaves out ("1 step failed · 2 AUR warnings", "10 updates waiting · 2 held"), and up to three attention lines follow ("⚠ 1 new .pacnew"). A headline is never repeated in a line below it.
+- **The run's numbers** come from the [run summary](Run-Summary): "47 upgraded · 3.1 GiB freed". An older record without a summary shows no such line.
+- **Three rows**, each with a label, a value and an outlined tag at the end. Text that is too long is cut short with "…", never wrapped.
+  - **Last run**: the action's name, and a tag: `OK`, `FAILED`, `INCOMPLETE`, `ABORTED`, `CANCELLED` or `NOT AUTHORISED`.
+  - **Updates**: "9 repo · 1 AUR · 2 held", and a tag: `10 NEW` or `UP TO DATE`. AUR updates younger than 72 hours are *held* and not counted (they match a yay cooldown hook, if you use one; archmaid only counts them). `STALE` or "Unknown" means the count is older than 3 days.
+  - **AUR**: "29 audited · 8 h ago" with the tag `NO HIGH`, or the first unacknowledged high finding with a tag such as `1 HIGH`. The finding's reason is on its own muted line under the row.
 - Two buttons: **Run Full Cleanup** and **Log folder**.
+
+The state colours (green, amber, red) are fixed, with a darker set on a light DMS theme. Everything else follows your DMS colours.
+
+![The popout after a failed run: a red headline, and the AUR row names one package with its reason on its own line](images/widget-problem.png)
+
+*The same demo after a failed run: the headline turns red, and the AUR row names the package and shows why.*
 
 **Run Full Cleanup** opens `archmaid-gui --confirm fullcleanup` if it is on `PATH` (the GUI opens on Full Cleanup's confirm; nothing runs before you proceed). Otherwise it runs `$TERMINAL -e archmaid`; with `$TERMINAL` empty, `xdg-terminal-exec archmaid`; if that is missing too, the popout says to set `$TERMINAL` and nothing starts. DMS only sees `$TERMINAL` if it is in the session environment (for example `~/.config/environment.d/`), not only in a shell rc.
 
+## The update list
+
+When the widget has the list of pending packages, the Updates row ends in a chevron. Click the row, or press Enter or Space when the popout has keyboard focus, to unfold the list under it. Close the popout and it folds again.
+
+![The Updates row unfolded: a "checked 17 min ago" line, then the Repo group with old and new versions, and a restart tag on the kernel, mesa and systemd](images/widget-update-list.png)
+
+*A demo with made-up packages.*
+
+- It starts with "checked 17 min ago", then groups: **Repo**, **AUR** and **Held · cooldown 72 h**.
+- Each row shows the name and "old → new". A repo package that is worth a restart is tagged `restart` (the kernel, systemd, mesa and the nvidia family) and listed first. A held AUR update shows how long it has been out, for example `held 1d9h`.
+- The list is at most 8 rows high and then scrolls. If the file listed fewer packages than it counted, the foot says "and N more not shown".
+- It is read-only: nothing in it opens or runs anything.
+- It shows only while the count is fresh (under 3 days). With an older file, or one that has no list, the row has no chevron and does nothing.
+
+**After you update archmaid:** the list comes from the new `updates-cache.json` format (v3, see [Configuration and State](Configuration-and-State#updates-cachejson)). Until the [timer](#the-timer) runs again (up to 30 minutes), or a run with topgrade ends, the file is still the old one and the row has no chevron. To get the list at once, run `systemctl --user start archmaid-updates-check.service`. Reload the widget too (see [Updating or trying a change](#updating-or-trying-a-change)), because an older widget can't read the v3 file.
+
 ## The timer
 
-`archmaid-updates-check.timer` is a systemd **user** timer (no root, no sudo). It starts 3 minutes after your session and then runs every 30 minutes (with up to 5 minutes' random delay, low CPU and I/O priority). Each run executes `checkupdates` (pacman-contrib, with its own temporary database) and, when yay is installed, `yay -Qua` (a query as you, 120 s timeout), and writes `updates-cache.json` in the state folder. If `checkupdates` fails (you are offline), the old file stays.
+`archmaid-updates-check.timer` is a systemd **user** timer (no root, no sudo). It starts 3 minutes after your session and then runs every 30 minutes (with up to 5 minutes' random delay, low CPU and I/O priority). Each run executes `checkupdates` (pacman-contrib, with its own temporary database) and, when yay is installed, `yay -Qua` (a query as you, 120 s timeout), and writes `updates-cache.json` in the state folder, with the counts and the packages found. If `checkupdates` fails (you are offline), the old file stays.
 
 After a real Full Cleanup or Run topgrade that got as far as topgrade, archmaid starts the check once more, so the count updates within seconds instead of up to 30 minutes.
 

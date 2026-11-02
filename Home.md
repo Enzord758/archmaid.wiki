@@ -11,7 +11,7 @@ archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it update
 | **`archmaid`** | A terminal UI (Bubble Tea, Tokyo Night colours). Root comes from `sudo`; the password is typed into the TUI, never on the raw terminal. |
 | **`archmaid-gui`** | A GTK4/libadwaita window with Overview, Run, Logs and Settings pages. Root steps go through **polkit** to a small root helper. |
 | **`archmaid-helper`** | The root helper at `/usr/lib/archmaid/archmaid-helper`. It is never setuid; polkit (`pkexec`) is the only way to root. See [Security Model](Security-Model). |
-| **DMS widget** | A [DankMaterialShell](https://github.com/duxlabs-dev/dux-shell) bar widget: pending updates, the last run, AUR findings. It only reads state files. See [DMS Widget](DMS-Widget). |
+| **DMS widget** | A [DankMaterialShell](https://github.com/duxlabs-dev/dux-shell) bar widget: pending updates (with an unfoldable list), the last run, AUR findings. It only reads state files. See [DMS Widget](DMS-Widget). |
 
 ## Who it is for
 

@@ -46,7 +46,7 @@ Private (folders 0700, files 0600). Nothing here needs root.
 | `last-run.json` | How the last real action ended. One record, overwritten each run. |
 | `aur-maintainers.json` | The AUR snapshot (maintainers and co-maintainers) the next audit compares against. |
 | `audit-state.json` | The high AUR findings you haven't accepted yet. |
-| `updates-cache.json` | Pending update counts, written by the [timer](DMS-Widget#the-timer). |
+| `updates-cache.json` | Pending update counts and the list of packages, written by the [timer](DMS-Widget#the-timer). |
 
 ### Run logs and the five kept runs
 
@@ -66,7 +66,17 @@ Ordinary steps log only their failures. topgrade, the AUR audit and the steps th
 
 ### `updates-cache.json`
 
-`{"v":2,"count":12,"repo":9,"aur":3,"aur_held":2,"checked":"..."}`. `aur` and `aur_held` are `null` when yay is missing or its check failed.
+```json
+{"v":3,"count":10,"repo":9,"aur":1,"aur_held":2,"checked":"...",
+ "packages":[
+  {"name":"linux-cachyos","from":"7.3.1-1","to":"7.3.2-1","src":"repo"},
+  {"name":"spotify","from":"1.2.74-1","to":"1.2.76-1","src":"aur","held":true,"age":"1d9h"}]}
+```
+
+- `count` is the repo updates plus the AUR updates past the cooldown; `repo`, `aur` and `aur_held` are the separate counts. `aur` and `aur_held` are `null` when yay is missing or its check failed. The counts are unchanged from v2.
+- `packages` (new in v3) lists the pending updates for the widget's [update list](DMS-Widget#the-update-list): `name`, `from`, `to` and `src` (`repo` or `aur`); an AUR entry also has `held` and, when readable, `age`. At most 200 are listed; the rest are still in the counts.
+- Only names and versions that pass a strict allow-list (plain package characters, a length cap) are listed. Anything else is left out of the list but still counted.
+- If the list can't be built, the counts are still written, without `packages`. The widget still reads v1 and v2 files; they just have no list.
 
 ### The AUR snapshot
 

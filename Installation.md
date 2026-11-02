@@ -67,7 +67,7 @@ This builds the TUI with Go into `~/.local/bin/archmaid` (set `PREFIX` for anoth
 
 ## Upgrading
 
-Pull, rebuild and install both packages again with the commands under "Build and install". Nothing needs migrating; the [Changelog](https://github.com/Enzord758/archmaid/blob/main/CHANGELOG.md) has release notes. After a widget update, restart DMS or reload the plugin (above).
+Pull, rebuild and install both packages again with the commands under "Build and install". Nothing needs migrating; the [Changelog](https://github.com/Enzord758/archmaid/blob/main/CHANGELOG.md) has release notes. After a widget update, restart DMS or reload the plugin (above), and run `systemctl --user start archmaid-updates-check.service` to get the new update list at once (see [DMS Widget](DMS-Widget#the-update-list)).
 
 If you ever used `install.sh`, remove that build first (`~/archmaid/install.sh --uninstall && hash -r`, then `command -v archmaid` must print `/usr/bin/archmaid`). A build from before the 2.0 refactor deletes old run folders at every start (even for `--help`) and rewrites the AUR snapshot in the old format, which drops the co-maintainer records.
 
