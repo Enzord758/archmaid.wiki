@@ -19,6 +19,7 @@ The Overview is where everything starts.
 
 - **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
 - **Last run** shows the previous run's action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `CANCELLED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
+- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password; the card says "Checking…" until the new count arrives, or "Check failed" with the reason. **Run topgrade** appears when updates are waiting. Both buttons are off while a run goes.
 - **The six cells** start one action each with a click. Each has a one-line description:
 
   | Cell | Tag | What it does |
