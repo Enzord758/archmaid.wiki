@@ -21,10 +21,11 @@ The GUI takes `--confirm fullcleanup` (opens on Full Cleanup's confirm; the widg
 
 ## GUI settings
 
-The Settings page keeps two things in `~/.config/archmaid/gui.json` (mode 0600):
+The Settings page keeps these in `~/.config/archmaid/gui.json` (mode 0600):
 
-- **Dry run**: show what each action would do and change nothing.
-- **Downloads folder**: a full path (starting with `/`), or empty for the default.
+- **Dry run** (`dry_run`): show what each action would do and change nothing.
+- **Downloads folder** (`downloads`): a full path (starting with `/`), or empty for the default.
+- **Glass look** (`glass`) and **Blur behind window** (`blur`: `auto`, `on` or `off`; anything else counts as `auto`). See [GUI Tour](GUI-Tour#glass-look).
 
 The downloads folder is the first existing of: `--downloads` / the GUI setting, `$ARCHMAID_DOWNLOADS`, `XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs`, `~/Downloads`, `~/Download`.
 

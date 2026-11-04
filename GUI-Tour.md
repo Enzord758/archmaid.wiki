@@ -125,14 +125,15 @@ Logs only reads; it never changes or deletes anything.
 
 ![The Settings page](images/settings.png)
 
-Four cards, two to a line (one under about 720 px):
+Five cards, two to a line (one under about 720 px):
 
 - **Dry run:** a switch that makes every action a dry run. Dry runs log under `dryrun/` and ask for no authorisation.
 - **Downloads folder:** the folder *Delete old downloads* cleans. Leave it empty to find it automatically. Your home folder, or a folder above it, is refused.
 - **Topgrade config file:** **Open in editor** and **Show in folder** for topgrade's own config.
 - **Log folder:** where the runs are kept; **Open folder**.
+- **Appearance:** the **Glass look** switch and the **Blur behind window** row (see [Glass look](#glass-look) below).
 
-A setting applies to the next run. Under the cards, the page says where the settings file is saved and ends with the **About** line, which gives the build's version (for example `About: archmaid 2.1.0`). Quote that line when you report a bug. More on files and folders: [[Configuration-and-State]].
+A setting applies to the next run (Appearance applies at once). Under the cards, the page says where the settings file is saved and ends with the **About** line, which gives the build's version (for example `About: archmaid 2.1.0`). Quote that line when you report a bug. More on files and folders: [[Configuration-and-State]].
 
 ## The narrow layout
 
@@ -148,11 +149,25 @@ Under about 760 px wide the sidebar collapses. A button at the top left of the h
 
 ![The finished summary in the narrow layout](images/run-summary-narrow.png)
 
-The window can go down to 360 px wide.
+The window can go down to 300 by 340 px. When it is short, the system meters in the sidebar hide and the sidebar scrolls.
+
+## Glass look
+
+Settings > Appearance has a **Glass look** switch (since v2.5.0). Off, the default, is the normal look. On gives a translucent window with rounder corners, light edges and a faint sheen, and no corner marks. Dialogs, the Run output, the logs and the PKGBUILD text stay nearly opaque, so they always read well. It applies at once, with no restart, in the light and the dark theme.
+
+The blur behind the window comes from your compositor (on Hyprland, `decoration:blur`), not from archmaid. **Blur behind window** decides whether archmaid counts on it:
+
+- **Auto** (default): translucent when the compositor offers blur (it advertises the `ext-background-effect` protocol, as Hyprland does) or when archmaid runs under Hyprland. Anywhere else the same look is nearly opaque.
+- **On**: always translucent. Pick it if your compositor blurs but Auto doesn't see it.
+- **Off**: nearly opaque, for a compositor without blur or with blur switched off.
+
+If you see sharp text from other windows through archmaid, your compositor isn't blurring: set **Off**, or turn the compositor's blur on.
+
+The [DMS widget](DMS-Widget) has no switch of its own: when DMS blurs its layers, the widget's top box gets a thin edge and a faint sheen in DMS's primary colour.
 
 ## Dark theme
 
-The GUI follows the desktop's light or dark preference. In the light theme the tags and state text use darker colours so they read at a contrast of at least 4.5:1; the dark theme is unchanged.
+The GUI follows the desktop's light or dark preference. In the light theme the tags and state text use darker colours so they read at a contrast of at least 4.5:1; the dark theme is unchanged. It follows a switch while the window is open, too, tags included (since v2.5.0).
 
 ![The Overview in the dark theme](images/overview-dark.png)
 
