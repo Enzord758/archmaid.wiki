@@ -34,6 +34,8 @@ Click the pill. The popout says the state in words first, then gives the numbers
 
 The state colours (green, amber, red) are fixed, with a darker set on a light DMS theme. Everything else follows your DMS colours.
 
+With DMS's blur on (its layers are blurred), the hero drops its corner marks and gets rounder corners, a thin edge and a faint sheen in DMS's primary colour, to match the GUI's [glass look](GUI-Tour#glass-look). The widget has no switch of its own. With DMS's blur off but its popups translucent, the unfolded update list gets an opaque backing so the desktop doesn't show through the rows.
+
 ![The popout after a failed run: a red headline, and the AUR row names one package with its reason on its own line](images/widget-problem.png)
 
 *The same demo after a failed run: the headline turns red, and the AUR row names the package and shows why.*

@@ -53,6 +53,10 @@ The tools archmaid runs write into a pipe, so it asks topgrade and yay for colou
 
 By design: it trims to the 3 newest versions of each package. To empty it, use [Clear caches](Actions#clear-caches) and tick "Entire package cache".
 
+## I can read other windows through the glass look
+
+The glass look leaves the blur to your compositor. If text from the windows behind archmaid shows through sharp, the compositor isn't blurring: on Hyprland, check that `decoration:blur:enabled` is on; elsewhere set Settings > Appearance > **Blur behind window** to **Off**, which keeps the same look nearly opaque. archmaid asks for the blur through the `ext-background-effect` protocol (GTK only sends the request with archmaid's glass rule; see the [GUI Tour](GUI-Tour#glass-look)).
+
 ## Still stuck?
 
 Run a [dry run](Getting-Started#1-try-a-dry-run-first) to see what a step would do, read the run's log, and open an issue at <https://github.com/Enzord758/archmaid/issues> with the log text (look through it for anything private first).

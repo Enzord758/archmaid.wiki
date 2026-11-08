@@ -40,6 +40,8 @@ The Overview is where everything starts.
 - `asks`: the step has its own confirmation (for example the orphan list).
 - No tag: it runs as you, with no elevation.
 
+The hero, Last run, Updates and the cells share one grid, in the default and the glass look: their outer edges and the gaps between them line up, the text inside starts at the same inset, and the buttons of Last run and Updates sit on one row.
+
 Picking a cell that needs a choice first, such as Clear caches, stays on the Overview while it measures and opens its pick over the page. The Run page only comes once there is a queue to run.
 
 ![Clear caches: the pick opens over the Overview](images/clear-caches-pick.png)
@@ -153,7 +155,13 @@ The window can go down to 300 by 340 px. When it is short, the system meters in 
 
 ## Glass look
 
-Settings > Appearance has a **Glass look** switch (since v2.5.0). Off, the default, is the normal look. On gives a translucent window with rounder corners, light edges and a faint sheen, and no corner marks. Dialogs, the Run output, the logs and the PKGBUILD text stay nearly opaque, so they always read well. It applies at once, with no restart, in the light and the dark theme.
+Settings > Appearance has a **Glass look** switch (since v2.5.0). Off, the default, is the normal look. On gives a translucent window with rounder corners, light edges and a faint sheen, and no corner marks. Dialogs, the Run output, the logs and the PKGBUILD text stay nearly opaque, so they always read well. It applies at once, with no restart, in the light and the dark theme, and the page keeps the same layout and alignment as the default look.
+
+![The Overview with the glass look in the dark theme, over a colourful window that Hyprland blurs](images/glass-overview-dark.png)
+
+![The glass look in the light theme](images/glass-overview-light.png)
+
+![Settings > Appearance: Glass look and Blur behind window](images/glass-settings.png)
 
 The blur behind the window comes from your compositor (on Hyprland, `decoration:blur`), not from archmaid. **Blur behind window** decides whether archmaid counts on it:
 

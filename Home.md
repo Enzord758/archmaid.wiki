@@ -25,6 +25,7 @@ Arch and CachyOS users who want routine maintenance (update, trim caches, remove
 - **Repair broken packages**, **Delete old downloads**, **Disable unused services**, **Audit AUR packages**, **Run topgrade**.
 - An **end-of-run summary**: packages changed, space freed per area, what needs your attention (a restart, new `.pacnew` files, an AUR warning). See [Run Summary](Run-Summary).
 - **Logs** of the last five runs, and a state file the widget reads.
+- An opt-in **glass look** for the GUI, blurred by your compositor (Hyprland), set in Settings > Appearance. See [GUI Tour](GUI-Tour#glass-look).
 - Careful passwords: checked with `su` first so a typo costs no `pam_faillock` attempt, never stored or logged.
 
 All actions are described in [Actions](Actions).
