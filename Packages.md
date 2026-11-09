@@ -99,7 +99,7 @@ The AUR holds packages that anybody can upload. **"Not reviewed by Arch"** means
 
 ## The Installed view
 
-Press **Installed** above the search box.
+Press **Installed** above the search box. Each tab keeps its own selection: the details pane shows the package you last picked in that tab, or "Pick a package" if you haven't picked one there yet.
 
 ![The Installed view with its four tabs](images/packages-installed.png)
 

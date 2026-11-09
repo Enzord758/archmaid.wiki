@@ -19,7 +19,7 @@ The Overview is where everything starts.
 
 - **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
 - **Last run** shows the previous run's action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `CANCELLED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
-- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password; the card says "Checking…" until the new count arrives, or "Check failed" with the reason. **Run topgrade** appears when updates are waiting. Both buttons are off while a run goes.
+- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** appears when updates are waiting. Both buttons are off while a run goes.
 - **The six cells** start one action each with a click. Each has a one-line description:
 
   | Cell | Tag | What it does |
@@ -50,7 +50,7 @@ Both caches are measured first and the sizes are shown. The package-cache row wa
 
 ## Packages
 
-The **Packages** page searches the repositories and the AUR, shows a package's details, and installs or removes packages through a confirm sheet. Search is on the left (the Installed view is the other tab), details on the right; below 760 px it becomes a drill-in. A light **Install list** tray at the bottom gathers packages before **Review and install**.
+The **Packages** page searches the repositories and the AUR, shows a package's details, and installs or removes packages through a confirm sheet. Search is on the left (the Installed view is the other tab; each tab keeps its own selection), details on the right; below 760 px it becomes a drill-in. A light **Install list** tray at the bottom gathers packages before **Review and install**.
 
 ![The Packages page: search results and details](images/packages-search.png)
 
@@ -127,7 +127,7 @@ Logs only reads; it never changes or deletes anything.
 
 ![The Settings page](images/settings.png)
 
-Five cards, two to a line (one under about 720 px):
+Five cards, two to a line (one under about 720 px). The page opens at the top each time you come to it.
 
 - **Dry run:** a switch that makes every action a dry run. Dry runs log under `dryrun/` and ask for no authorisation.
 - **Downloads folder:** the folder *Delete old downloads* cleans. Leave it empty to find it automatically. Your home folder, or a folder above it, is refused.

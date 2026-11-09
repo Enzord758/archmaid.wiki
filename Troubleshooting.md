@@ -37,7 +37,7 @@ A finding stays flagged on every audit until accepted. The first audit only reco
 - The count needs `checkupdates` (`pacman-contrib`, `fakeroot`). When you are offline the old file stays; a count older than 3 days shows as unknown.
 - The widget isn't listed in DMS Settings: DMS doesn't rescan plugins while it runs. Restart DMS once, then enable it under Plugins and add it to the bar.
 - After an archmaid update the popout lacks a new line: restart DMS or run `dms ipc call plugins reload archmaid`.
-- No chevron and no list under Updates after updating archmaid: the file is still the old one. Run `systemctl --user start archmaid-updates-check.service`. If the Updates row shows nothing at all, reload the widget too, because an older widget can't read the v3 file. The list also needs a count under 3 days old.
+- No chevron and no list under Updates after updating archmaid: the file is still the old one. Press **Check for updates** on the GUI's Overview, or run `systemctl --user restart archmaid-updates-check.service`. If the Updates row shows nothing at all, reload the widget too, because an older widget can't read the v3 file. The list also needs a count under 3 days old.
 - The widget reads `~/.local/state/archmaid/`; a dry run never changes it.
 - "Run Full Cleanup" does nothing: if `archmaid-gui` isn't on `PATH` it needs `$TERMINAL` in DMS's session environment. See [DMS Widget](DMS-Widget).
 
