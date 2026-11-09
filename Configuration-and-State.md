@@ -91,6 +91,10 @@ Ordinary steps log only their failures. topgrade, the AUR audit and the steps th
 | `~/.cache/archmaid/aur/<package base>/` | The Packages page's AUR work, as you (0700): the package's git repository, and `out/` with the built packages. Fetched even in a dry run. Safe to delete; the next install fetches again (the review then has no earlier commit to compare with unless `aur-reviewed.json` still has it). |
 | `/var/cache/archmaid/staging/run-*` | Root only (0700). `pkg-install-local` copies the built packages here to install them and removes the folder when it ends, whatever happened. Only a killed run leaves one; the next run removes it. |
 
+## The news cache
+
+`~/.cache/archmaid/arch-news.xml` (folder 0700, file 0600) is the last Arch news feed the System health check fetched. It is fetched again when it is more than 3 hours old. Deleting it is harmless.
+
 ## Cleaning up
 
 Run folders, `dryrun/` and the cache files are safe to delete; archmaid recreates what it needs.

@@ -57,6 +57,15 @@ By design: it trims to the 3 newest versions of each package. To empty it, use [
 
 The glass look leaves the blur to your compositor. If text from the windows behind archmaid shows through sharp, the compositor isn't blurring: on Hyprland, check that `decoration:blur:enabled` is on; elsewhere set Settings > Appearance > **Blur behind window** to **Off**, which keeps the same look nearly opaque. archmaid asks for the blur through the `ext-background-effect` protocol (GTK only sends the request with archmaid's glass rule; see the [GUI Tour](GUI-Tour#glass-look)).
 
+## System health says something needs my attention
+
+Open the sheet from the Overview's System health cell: the rows at the top say what and why, and most have a **Copy** button with the command to look closer or fix it. A few notes:
+
+- **Clock sync**: turn on automatic time (`timedatectl set-ntp true`).
+- **Package lock**: only remove the lock when no pacman, yay or paru is running; archmaid checks that before it says so.
+- **AUR packages**: "gone" only names packages the AUR audit has seen in the AUR before. Your own local builds are counted as local builds, never as a problem.
+- **Drive health** shows `?` when udisks2 isn't running; archmaid doesn't start it.
+
 ## Still stuck?
 
 Run a [dry run](Getting-Started#1-try-a-dry-run-first) to see what a step would do, read the run's log, and open an issue at <https://github.com/Enzord758/archmaid/issues> with the log text (look through it for anything private first).

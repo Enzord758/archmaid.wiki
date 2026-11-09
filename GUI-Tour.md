@@ -19,7 +19,7 @@ The Overview is where everything starts.
 
 - **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
 - **Last run** shows the previous run's action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `CANCELLED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
-- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** appears when updates are waiting. Both buttons are off while a run goes.
+- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** is always there: it is the Overview's way into a system update. Both buttons are off while a run goes.
 - **The six cells** start one action each with a click. Each has a one-line description:
 
   | Cell | Tag | What it does |
@@ -27,7 +27,7 @@ The Overview is where everything starts.
   | Clear caches | root | Pick `~/.cache`, the package cache or both |
   | Repair broken packages | root | Reinstalls packages with missing files |
   | Delete old downloads | none | Files untouched for 30 days |
-  | Run topgrade (system update) | sudo | AUR audit, then a full update |
+  | System health | none, or `look` | Failed services, restart, Arch news, disk (see [System health](#system-health)) |
   | Disable unused services | root | Enabled services that aren't running |
   | Audit AUR packages | none | Read-only check against the AUR |
 
@@ -47,6 +47,38 @@ Picking a cell that needs a choice first, such as Clear caches, stays on the Ove
 ![Clear caches: the pick opens over the Overview](images/clear-caches-pick.png)
 
 Both caches are measured first and the sizes are shown. The package-cache row warns that packages can't be reinstalled or downgraded without internet. If both caches are empty you get a "No cache to clear" notice instead.
+
+## System health
+
+![The System health sheet: the rows that need you first, then System, Packages and Hardware](images/health-sheet.png)
+
+The **System health** cell on the Overview (since v2.6.0) runs eleven read-only checks: nothing is changed, nothing runs as root and no password is asked. When everything is fine the cell looks like the other cells. When something needs you it turns amber, with a `look` tag and a line such as "3 things need your attention". Click it for the sheet.
+
+The sheet lists what needs your attention first, then the rest under **System**, **Packages** and **Hardware**:
+
+| Check | Looks at | Needs you when |
+| --- | --- | --- |
+| Failed services | `systemctl --failed`, system and user | a unit has failed |
+| Restart recommended | the running kernel against the installed one | the running kernel was replaced |
+| Clock sync | `timedatectl` | automatic time sync is off, or not synced 10 minutes after boot |
+| Crashes | `coredumpctl`, last 24 hours | a program crashed |
+| Package lock | `/var/lib/pacman/db.lck` | the lock is left over and no package manager is running |
+| Config files to merge | `.pacnew` and `.pacsave` files pacman reported | one still exists |
+| AUR packages | your AUR packages against the AUR | one was in the AUR before and is gone, or is flagged out of date; your own local builds never count |
+| Arch news | the archlinux.org news feed | a news post came after your last full system update |
+| Mirror | your first Arch mirror's `lastsync` | it is more than 24 hours behind |
+| Disk space | free space | under 10 GiB on `/`, or under 100 MiB on a separate `/boot` |
+| Drive health | SMART through udisks2 | a drive reports a failure or bad sectors |
+
+- A row may have a button. **Copy** puts a command on the clipboard for you to paste (for example `journalctl -b -u bluetooth.service`, `sudo pacdiff` or `sudo rm /var/lib/pacman/db.lck`); archmaid never runs it. **Read** or **Open** opens an archlinux.org page in your browser.
+- A check that can't run (no network, udisks2 not running) is shown as unknown with a `?` and doesn't count.
+- The checks run when the window opens, every 30 minutes, when you come back to the Overview after 5 minutes, and after every run. **Check again** runs them now.
+
+Three checks use the network, as you: the news feed (kept in `~/.cache/archmaid/arch-news.xml` and fetched at most every 3 hours), the AUR lookup and the mirror's `lastsync`. See [[Security-Model]].
+
+**Arch news before you update.** When there is a news post since your last full update, the Run topgrade and Full Cleanup confirms show it at the top ("Read before updating", the title and a link). It never blocks the run; read it, then decide.
+
+![The Run topgrade confirm with an Arch news post at the top](images/topgrade-news.png)
 
 ## Packages
 

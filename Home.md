@@ -22,6 +22,7 @@ Arch and CachyOS users who want routine maintenance (update, trim caches, remove
 - **Full Cleanup**: AUR audit, topgrade update, package cache trim, orphan removal, AUR cache, temp files, journal and an integrity check, in a fixed order.
 - **Clear caches**: measure `~/.cache` and the package cache, then tick what to clear.
 - **Packages** (GUI): search the repositories and the AUR, install and remove from a confirm sheet; an AUR package is built as you after you have read its PKGBUILD. See [Packages](Packages).
+- **System health** (GUI): eleven read-only checks, from failed services and a needed restart to Arch news since your last update and drive health. See [GUI Tour](GUI-Tour#system-health).
 - **Repair broken packages**, **Delete old downloads**, **Disable unused services**, **Audit AUR packages**, **Run topgrade**.
 - An **end-of-run summary**: packages changed, space freed per area, what needs your attention (a restart, new `.pacnew` files, an AUR warning). See [Run Summary](Run-Summary).
 - **Logs** of the last five runs, and a state file the widget reads.

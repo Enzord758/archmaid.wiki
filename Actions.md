@@ -58,6 +58,8 @@ Deletes files and folders **not changed in 30 days** from your downloads folder,
 
 ## Run topgrade (system update)
 
+In the GUI it is the **Run topgrade** button on the Overview's Updates card; in the TUI it is a menu item.
+
 Runs the AUR audit exactly as Full Cleanup does, then a system update with `topgrade -y --no-retry`, streaming its output live.
 
 - **Needs root:** topgrade calls `sudo` itself (in the GUI this is answered with the run's one password).
