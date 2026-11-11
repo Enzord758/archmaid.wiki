@@ -59,7 +59,7 @@ The glass look leaves the blur to your compositor. If text from the windows behi
 
 ## System health says something needs my attention
 
-Open the sheet from the Overview's System health cell: the rows at the top say what and why, and most have a **Copy** button with the command to look closer or fix it. A few notes:
+Open the sheet from the Overview's System health cell: the rows at the top say what and why, and most have a **Copy command** button with the command to look closer or fix it (hover it to see the command). A few notes:
 
 - **Clock sync**: turn on automatic time (`timedatectl set-ntp true`).
 - **Package lock**: only remove the lock when no pacman, yay or paru is running; archmaid checks that before it says so.

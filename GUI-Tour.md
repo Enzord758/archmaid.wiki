@@ -18,7 +18,7 @@ The screenshots come from a demo build with a stub backend and made-up data: the
 The Overview is where everything starts.
 
 - **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
-- **Last run** shows the previous run's action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `CANCELLED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
+- **Last run** shows the last run that did something: its action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `ABORTED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
 - **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** is always there: it is the Overview's way into a system update. Both buttons are off while a run goes.
 - **The six cells** start one action each with a click. Each has a one-line description:
 
@@ -70,7 +70,7 @@ The sheet lists what needs your attention first, then the rest under **System**,
 | Disk space | free space | under 10 GiB on `/`, or under 100 MiB on a separate `/boot` |
 | Drive health | SMART through udisks2 | a drive reports a failure or bad sectors |
 
-- A row may have a button. **Copy** puts a command on the clipboard for you to paste (for example `journalctl -b -u bluetooth.service`, `sudo pacdiff` or `sudo rm /var/lib/pacman/db.lck`); archmaid never runs it. **Read** or **Open** opens an archlinux.org page in your browser.
+- A row may have a button. **Copy command** puts a command on the clipboard for you to paste in a terminal (hover the button to see it; the notice after the click repeats it) (for example `journalctl -b -u bluetooth.service`, `sudo pacdiff` or `sudo rm /var/lib/pacman/db.lck`); archmaid never runs it. **Read on archlinux.org** (or **Open**) opens the page in your browser.
 - A check that can't run (no network, udisks2 not running) is shown as unknown with a `?` and doesn't count.
 - The checks run when the window opens, every 30 minutes, when you come back to the Overview after 5 minutes, and after every run. **Check again** runs them now.
 
