@@ -42,7 +42,7 @@ In this order. A step that finds nothing to do says so and moves on.
 2. **Updates the system with topgrade** (`topgrade -y --no-retry`, with hyprpm held back for the end), streaming its output.
 3. **Trims the package cache** to the 3 newest versions of each package (`paccache -r`).
 4. **Looks for orphaned packages** (after the update, so it catches the ones the update left behind). If there are any, it **asks before removing them**: the confirm gives the number of orphans and the total `pacman -Rns` would remove with their now-unneeded dependencies.
-5. **Cleans the AUR cache** (`yay -Sc`).
+5. **Cleans the AUR cache** (`paru -Sc` or `yay -Sc`, whichever AUR helper you use; see [Actions](Actions#aur-helper-paru-or-yay)).
 6. **Ages out temp files** with `systemd-tmpfiles --clean`, by your system's `tmpfiles.d` rules (on Arch: 10 days in `/tmp`, 30 days in `/var/tmp`).
 7. **Vacuums the journal**: logs older than 2 weeks.
 8. **Checks package integrity** (`pacman -Qkq`, a read-only check for missing files).

@@ -56,6 +56,10 @@ Deletes files and folders **not changed in 30 days** from your downloads folder,
 - **Asks first:** "Delete N item(s) older than 30 days in `<folder>`?" with the names.
 - **Never:** deletes your home folder itself, `/` or anything above `$HOME` (every candidate but the flag must lie strictly inside `$HOME`, and even the flag is refused for `$HOME`, `/` or an ancestor); reaches outside the folder (entries are removed in-process, confined to it); deletes a folder with anything new in it.
 
+## AUR helper: paru or yay
+
+**AUR helper: paru or yay** (since v2.7.0). archmaid picks it the way topgrade does: the `arch_package_manager` in your topgrade config (`[linux]`) if it is paru or yay and installed, else the first installed of paru, yay. With neither installed, the AUR cache step is skipped with a note. AUR updates held by a cooldown (yay's age tags) are only known with yay; paru reports none as held.
+
 ## Run topgrade (system update)
 
 In the GUI it is the **Run topgrade** button on the Overview's Updates card; in the TUI it is a menu item.

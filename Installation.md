@@ -24,7 +24,7 @@ sudo pacman -U "$P"/archmaid-git-r*.pkg.tar.zst "$P"/archmaid-gui-git-r*.pkg.tar
 - **Build** (`makedepends`): `git`, `go`, `gtk4`, `libadwaita`, `libgirepository`, `pkgconf`. The GUI's are needed even if you install only `archmaid-git`, because one `build()` makes both.
 - **`archmaid-git`**: `glibc`, `pacman`, `pacman-contrib` (`checkupdates`, `paccache`), `fakeroot`, `polkit`, `systemd`.
 - **`archmaid-gui-git`**: `gtk4`, `libadwaita`, `libgirepository`, `glib2`, `glibc` and the matching `archmaid-git`.
-- **Optional**: `topgrade` (the update step), `yay` (AUR cache and AUR updates), `dms-shell` (the bar widget).
+- **Optional**: `topgrade` (the update step), an AUR helper, `paru` or `yay` (AUR cache and AUR updates), `dux-shell` (the bar widget; it replaces `dms-shell`), `udisks2` (drive health in System health).
 
 For the GUI, polkit's text agent `pkttyagent` (part of `polkit`) lets it ask for the password in its own dialog. Without it the GUI falls back to your desktop's polkit agent (for example polkit-gnome) and says so in its status line; with neither, root steps end as "Not authorised".
 
@@ -40,7 +40,7 @@ The TUI has no launcher entry; start it from a terminal with `archmaid`.
 
 ## Enable the updates timer
 
-The widget's pending-update count comes from a **systemd user timer**: no root, read-only. It runs `checkupdates` (and `yay -Qua`, if yay is installed) 3 minutes after login and then every 30 minutes.
+The widget's pending-update count comes from a **systemd user timer**: no root, read-only. It runs `checkupdates` (and `paru -Qua` or `yay -Qua`, for the AUR helper archmaid picks) 3 minutes after login and then every 30 minutes.
 
 ```sh
 systemctl --user enable --now archmaid-updates-check.timer

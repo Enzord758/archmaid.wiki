@@ -19,7 +19,7 @@ The Overview is where everything starts.
 
 - **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
 - **Last run** shows the last run that did something: its action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `ABORTED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
-- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held, and when the count was checked. It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** is always there: it is the Overview's way into a system update. Both buttons are off while a run goes.
+- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held back, and when the count was checked. When something is held, "**N held ›**" is an underlined link to the [held updates](#held-updates). It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** is always there: it is the Overview's way into a system update. Both buttons are off while a run goes.
 - **The six cells** start one action each with a click. Each has a one-line description:
 
   | Cell | Tag | What it does |
@@ -64,9 +64,9 @@ The sheet lists what needs your attention first, then the rest under **System**,
 | Crashes | `coredumpctl`, last 24 hours | a program crashed |
 | Package lock | `/var/lib/pacman/db.lck` | the lock is left over and no package manager is running |
 | Config files to merge | `.pacnew` and `.pacsave` files pacman reported | one still exists |
-| AUR packages | your AUR packages against the AUR | one was in the AUR before and is gone, or is flagged out of date; your own local builds never count |
+| AUR packages | your AUR packages against the AUR | one was in the AUR before and is gone, or is flagged out of date with no fix waiting; your own local builds, and packages whose update is held on purpose (cooldown or the AUR audit), never count |
 | Arch news | the archlinux.org news feed | a news post came after your last full system update |
-| Mirror | your first Arch mirror's `lastsync` | it is more than 24 hours behind |
+| Mirror | the `lastsync` of the mirror pacman uses first for `[core]` (as `pacman-conf` reports it, so a `Server =` line in `pacman.conf` counts before the mirrorlist) | it is more than 24 hours behind |
 | Disk space | free space | under 10 GiB on `/`, or under 100 MiB on a separate `/boot` |
 | Drive health | SMART through udisks2 | a drive reports a failure or bad sectors |
 
@@ -79,6 +79,15 @@ Three checks use the network, as you: the news feed (kept in `~/.cache/archmaid/
 **Arch news before you update.** When there is a news post since your last full update, the Run topgrade and Full Cleanup confirms show it at the top ("Read before updating", the title and a link). It never blocks the run; read it, then decide.
 
 ![The Run topgrade confirm with an Arch news post at the top](images/topgrade-news.png)
+
+## Held updates
+
+Some AUR updates are held back on purpose, so they are not counted as waiting:
+
+- **Cooldown:** an AUR update younger than 72 hours (your AUR helper's cooldown; yay reports the age, paru doesn't, so with paru nothing is held).
+- **The AUR audit:** a package with a high finding you haven't accepted yet, such as a new maintainer.
+
+Click "**N held ›**" on the Updates card for the list. Each cooldown row shows the age, `old → new` and when it is free ("free in 20 h"). **Review and update** updates that one package now, through the same review as the [Packages](Packages) page: you read its PKGBUILD and tick the box before anything installs. Updating early skips the cooldown's safety window, which is why the review is not optional. The list refreshes after the run. An audit row has **Open audit**, which opens the audit report where you accept or keep the hold.
 
 ## Packages
 

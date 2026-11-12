@@ -5,11 +5,12 @@ archmaid has almost no configuration file. What there is:
 ## Command line (TUI)
 
 ```
-archmaid [--dryrun] [--downloads <folder>] | --version
+archmaid [-fc | --full-cleanup] [--dryrun] [--downloads <folder>] | --version
 ```
 
 | Flag | Meaning |
 | --- | --- |
+| `-fc`, `--full-cleanup` | Open Full Cleanup straight away: its confirm comes first and nothing runs before you say yes; No returns to the menu. `-fc` is one token, not two short flags. |
 | `--dryrun` | Log what each step would run instead of running it. No sudo, nothing changed. See [Getting Started](Getting-Started#1-try-a-dry-run-first). |
 | `--downloads <folder>` (or `--downloads=<folder>`) | The folder "Delete old downloads" cleans. |
 | `--version` | Print the build and exit 0, reading and writing nothing. |

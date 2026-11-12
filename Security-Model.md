@@ -57,7 +57,9 @@ The askpass socket and the wrapper live in a private 0700 directory under `XDG_R
 
 `su`, `sudo`, `pkexec`, `pkttyagent` and `topgrade` are started by absolute `/usr/bin` path ([`internal/sysbin`](https://github.com/Enzord758/archmaid/blob/main/internal/sysbin/sysbin.go)), whatever your `PATH` is. A `sudo` in `~/.local/bin` is never handed your password, and a test keeps bare names out of every privileged exec call.
 
-What topgrade, yay and makepkg start by name is out of archmaid's hands. For the GUI's kept password there is therefore a **PATH guard**: before a step that may use the askpass starts, archmaid scans the `PATH` the step will get for anything that could stand in for `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` ahead of the system's own file (a relative or empty `PATH` entry counts too). If it finds one, the kept password is switched off for the run and every prompt is a normal dialog. The scan is conservative, and the Proceed sheet says beforehand when the password will not be kept.
+What topgrade, paru, yay and makepkg start by name is out of archmaid's hands. For the GUI's kept password there is therefore a **PATH guard**: before a step that may use the askpass starts, archmaid scans the `PATH` the step will get for anything that could stand in for `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` ahead of the system's own file (a relative or empty `PATH` entry counts too). If it finds one, the kept password is switched off for the run and every prompt is a normal dialog. The scan is conservative, and the Proceed sheet says beforehand when the password will not be kept.
+
+**Helper configs** (since v2.7.0): the same guard reads paru's `paru.conf` (`Sudo`, `SudoFlags`, `Pacman`, `PacmanConf`, `Include`), yay's config (`sudobin`, `sudoflags`, `pacmanbin`, `pacmanconf`) and topgrade's `sudo_command`. If one of them names something other than the system's own, the kept password is off for that run and every prompt asks you; the run log names the file. A package's build script could otherwise plant such a setting.
 
 ## The kept password
 
@@ -67,7 +69,7 @@ In the GUI, the first password you give during a run (at topgrade's askpass dial
 - **How long:** until the run ends in any way (finished, stopped, quit, killed), and at most 60 minutes. Every run starts with nothing, and the page is zeroed before it is released.
 - **Checked before use:** every answer, typed or kept, is first verified with `su` (which does not count against the faillock tally), so a wrong password is not sent on to sudo or polkit. A password that su refuses, a sudo that asks a second time, or a polkit failure drops it for the rest of the run, and you are asked instead.
 - **Answers without a dialog:**
-  - sudo requests that come from **topgrade or yay** only, with nothing else between them and the step (the whole chain is checked), from the running step's own process tree;
+  - sudo requests that come from **topgrade, paru or yay** only (`/usr/bin/…`, nowhere else), with nothing else between them and the step (the whole chain is checked), from the running step's own process tree;
   - polkit prompts for archmaid's own helper actions, as described above.
 - **Never answers:** anything run under makepkg or an AUR package's build script, or any other caller. Those get the normal dialog, which names the program asking. Read that line: a request that does not come from topgrade or yay is not archmaid's own.
 - **Turned off when:** the PATH guard finds a possible stand-in for sudo; su rejects it; a sudo process asks a second time; polkit refuses it; or the run ends. The TUI does not keep a password at all: it uses the sudo ticket described above.
