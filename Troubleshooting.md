@@ -63,7 +63,8 @@ Open the sheet from the Overview's System health cell: the rows at the top say w
 
 - **Clock sync**: turn on automatic time (`timedatectl set-ntp true`).
 - **Package lock**: only remove the lock when no pacman, yay or paru is running; archmaid checks that before it says so.
-- **AUR packages**: "gone" only names packages the AUR audit has seen in the AUR before. Your own local builds are counted as local builds, never as a problem.
+- **AUR packages**: "gone" only names packages the AUR audit has seen in the AUR before. Your own local builds are counted as local builds, never as a problem, and a package flagged out of date is a note, not a problem.
+- **Something you can't or won't fix keeps the cell amber**: press **Ignore** on that row. New problems in the same check still show.
 - **Drive health** shows `?` when udisks2 isn't running; archmaid doesn't start it.
 
 ## Still stuck?

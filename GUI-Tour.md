@@ -64,7 +64,7 @@ The sheet lists what needs your attention first, then the rest under **System**,
 | Crashes | `coredumpctl`, last 24 hours | a program crashed |
 | Package lock | `/var/lib/pacman/db.lck` | the lock is left over and no package manager is running |
 | Config files to merge | `.pacnew` and `.pacsave` files pacman reported | one still exists |
-| AUR packages | your AUR packages against the AUR | one was in the AUR before and is gone, or is flagged out of date with no fix waiting; your own local builds, and packages whose update is held on purpose (cooldown or the AUR audit), never count |
+| AUR packages | your AUR packages against the AUR | one was in the AUR before and is gone from it. A package flagged out of date is only a note on the row (its maintainer has to act, not you); your own local builds and packages held on purpose never count |
 | Arch news | the archlinux.org news feed | a news post came after your last full system update |
 | Mirror | the `lastsync` of the mirror pacman uses first for `[core]` (as `pacman-conf` reports it, so a `Server =` line in `pacman.conf` counts before the mirrorlist) | it is more than 24 hours behind |
 | Disk space | free space | under 10 GiB on `/`, or under 100 MiB on a separate `/boot` |
@@ -72,6 +72,7 @@ The sheet lists what needs your attention first, then the rest under **System**,
 
 - A row may have a button. **Copy command** puts a command on the clipboard for you to paste in a terminal (hover the button to see it; the notice after the click repeats it) (for example `journalctl -b -u bluetooth.service`, `sudo pacdiff` or `sudo rm /var/lib/pacman/db.lck`); archmaid never runs it. **Read on archlinux.org** (or **Open**) opens the page in your browser.
 - A check that can't run (no network, udisks2 not running) is shown as unknown with a `?` and doesn't count.
+- **Ignore** (since v2.8.0): a row that needs you has an **Ignore** button for something you have decided to live with, such as a service you don't use that keeps failing. You ignore the exact thing, not the whole check: that unit, that kernel version, that package. If a row names several things, a small list lets you ignore one or all. Ignored things stop counting and move to an **IGNORED** section at the bottom of the sheet, greyed, with **Undo**. Anything new in the same check (another unit failing, a newer kernel) still turns it amber. The list is kept in `~/.local/state/archmaid/health-ignore.json`; it is the only thing System health ever writes, and only when you press Ignore or Undo.
 - The checks run when the window opens, every 30 minutes, when you come back to the Overview after 5 minutes, and after every run. **Check again** runs them now.
 
 Three checks use the network, as you: the news feed (kept in `~/.cache/archmaid/arch-news.xml` and fetched at most every 3 hours), the AUR lookup and the mirror's `lastsync`. See [[Security-Model]].
