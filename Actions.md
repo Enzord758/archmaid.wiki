@@ -13,6 +13,8 @@ The menu has these actions (the TUI lists them all; the GUI's Overview has a cel
 | [Run topgrade](#run-topgrade-system-update) | yes (topgrade's sudo) | the run; an AUR warning |
 | [Disable unused services](#disable-unused-services) | yes | you pick the services |
 | [Audit AUR packages](#audit-aur-packages) | no | nothing to confirm; read-only |
+| [System health](#system-health-tui) (TUI) | no | nothing to confirm; read-only |
+| [Held updates](#held-updates-tui) (TUI) | no | nothing to confirm; read-only |
 | [Edit topgrade config](#edit-topgrade-config) | no | no |
 
 ## Full Cleanup
@@ -58,7 +60,7 @@ Deletes files and folders **not changed in 30 days** from your downloads folder,
 
 ## AUR helper: paru or yay
 
-**AUR helper: paru or yay** (since v2.7.0). archmaid picks it the way topgrade does: the `arch_package_manager` in your topgrade config (`[linux]`) if it is paru or yay and installed, else the first installed of paru, yay. With neither installed, the AUR cache step is skipped with a note. AUR updates held by a cooldown (yay's age tags) are only known with yay; paru reports none as held.
+**AUR helper: paru or yay** (since 0.7.1-beta). archmaid picks it the way topgrade does: the `arch_package_manager` in your topgrade config (`[linux]`) if it is paru or yay and installed, else the first installed of paru, yay. With neither installed, the AUR cache step is skipped with a note. AUR updates held by a cooldown (yay's age tags) are only known with yay; paru reports none as held.
 
 ## Run topgrade (system update)
 
@@ -90,6 +92,38 @@ It compares with a snapshot saved by your previous audit (`aur-maintainers.json`
 - **Needs root:** no.
 - **Asks first:** nothing; it changes nothing. (Full Cleanup and Run topgrade run it first and gate the update on a high finding.)
 - **Never:** changes your system. Its only network call is the AUR RPC (one request); a dry run reads the snapshot but doesn't advance it.
+
+## System health (TUI)
+
+![The TUI's System health screen: the rows that need attention first, then System, Packages and Hardware](images/tui-system-health.png)
+
+The same eleven read-only checks as the GUI's [System health](GUI-Tour#system-health): nothing is changed, nothing runs as root and no password is asked. The screen lists "Needs your attention" first, then System, Packages and Hardware; a check that could not tell shows `?`, and an ignored one is greyed. Each row has its detail, wrapped to the terminal. The checks run in the background with a spinner, and the notice and the key help stay on screen at any terminal height.
+
+When something needs you, the main menu says so: "System health · 2 things need attention" (and nothing when all is well). archmaid runs the checks once when it starts to know.
+
+| Key | What it does |
+| --- | --- |
+| `↑`/`↓`, `j`/`k` | Move between the rows. |
+| `c` | Copy the row's command to the terminal's clipboard (OSC 52, if your terminal allows it) and print it, so you can copy it by hand. archmaid never runs it. |
+| `o` | Print the row's link (archmaid never starts a browser, so it works over SSH and as root). |
+| `i` | Ignore the row's items, as **Ignore** does in the GUI. New problems in the same check still show. |
+| `u` | Undo: stop ignoring what is ignored on the row. |
+| `r` | Run the checks again. |
+| `Esc`, `q` | Back to the menu. |
+
+Ignoring uses the same list as the GUI (`health-ignore.json`, see [Configuration and State](Configuration-and-State#the-system-health-ignore-list)). In a `--dryrun` the list is left as it is.
+
+- **Needs root:** no. **Asks first:** no.
+
+## Held updates (TUI)
+
+![The TUI's Held updates screen: the AUR updates in their cooldown and the audit's holds, with the command to run](images/tui-held-updates.png)
+
+Some AUR updates are held back on purpose (see [Held updates](GUI-Tour#held-updates) in the GUI Tour): those younger than 72 hours, and packages the AUR audit holds. This screen lists them. A cooldown row shows the age, `old → new` and when it is free; an audit row says why it is held. The menu says "Held updates · 3 held" when there are any, and the cooldown rows only count while the update check ran in the last day.
+
+For each held update the screen prints the command to run yourself, for example `paru -S spotify` (or `yay`), after you have read the package's PKGBUILD. **The TUI never installs AUR packages.** The GUI's [Packages](Packages) page does the review and the update for you.
+
+- **Needs root:** no. **Asks first:** no; it only reads.
 
 ## Edit topgrade config
 

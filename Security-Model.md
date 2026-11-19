@@ -1,6 +1,6 @@
 # Security model
 
-This page is for anyone who wants to know what archmaid runs as root, when it asks for your password, and why that is reasonable. It describes the code as of v2.1.1. The line-level notes are in the repo's [`docs/HANDOVER.md`](https://github.com/Enzord758/archmaid/blob/main/docs/HANDOVER.md) ("Decisions and landmines"). See also [[Home]].
+This page is for anyone who wants to know what archmaid runs as root, when it asks for your password, and why that is reasonable. It describes the code as of 0.1.2-beta. The line-level notes are in the repo's [`docs/HANDOVER.md`](https://github.com/Enzord758/archmaid/blob/main/docs/HANDOVER.md) ("Decisions and landmines"). See also [[Home]].
 
 **In short:** archmaid itself runs as you. Root is reached only through `sudo` (TUI) or through one small, fixed-purpose helper behind polkit (GUI). It asks only after you have confirmed what it is about to do, stores no secret, and keeps a password only in locked memory for the length of one GUI run.
 
@@ -59,7 +59,7 @@ The askpass socket and the wrapper live in a private 0700 directory under `XDG_R
 
 What topgrade, paru, yay and makepkg start by name is out of archmaid's hands. For the GUI's kept password there is therefore a **PATH guard**: before a step that may use the askpass starts, archmaid scans the `PATH` the step will get for anything that could stand in for `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` ahead of the system's own file (a relative or empty `PATH` entry counts too). If it finds one, the kept password is switched off for the run and every prompt is a normal dialog. The scan is conservative, and the Proceed sheet says beforehand when the password will not be kept.
 
-**Helper configs** (since v2.7.0): the same guard reads paru's `paru.conf` (`Sudo`, `SudoFlags`, `Pacman`, `PacmanConf`, `Include`), yay's config (`sudobin`, `sudoflags`, `pacmanbin`, `pacmanconf`) and topgrade's `sudo_command`. If one of them names something other than the system's own, the kept password is off for that run and every prompt asks you; the run log names the file. A package's build script could otherwise plant such a setting.
+**Helper configs** (since 0.7.1-beta): the same guard reads paru's `paru.conf` (`Sudo`, `SudoFlags`, `Pacman`, `PacmanConf`, `Include`), yay's config (`sudobin`, `sudoflags`, `pacmanbin`, `pacmanconf`) and topgrade's `sudo_command`. If one of them names something other than the system's own, the kept password is off for that run and every prompt asks you; the run log names the file. A package's build script could otherwise plant such a setting.
 
 ## The kept password
 

@@ -4,6 +4,8 @@ archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it update
 
 ![The Overview page of the GUI](images/overview.png)
 
+**Versions.** 1.0.0 is the first stable release; from it on archmaid follows semantic versioning. Everything before was beta (0.1.0-beta to 0.8.1-beta, once tagged v2.0.0 to v2.8.0) or alpha. The old-to-new table is in the [Changelog](https://github.com/Enzord758/archmaid/blob/main/CHANGELOG.md#versions).
+
 ## The parts
 
 | Part | What it is |
@@ -22,7 +24,8 @@ Arch and CachyOS users who want routine maintenance (update, trim caches, remove
 - **Full Cleanup**: AUR audit, topgrade update, package cache trim, orphan removal, AUR cache, temp files, journal and an integrity check, in a fixed order.
 - **Clear caches**: measure `~/.cache` and the package cache, then tick what to clear.
 - **Packages** (GUI): search the repositories and the AUR, install and remove from a confirm sheet; an AUR package is built as you after you have read its PKGBUILD. See [Packages](Packages).
-- **System health** (GUI): eleven read-only checks, from failed services and a needed restart to Arch news since your last update and drive health. See [GUI Tour](GUI-Tour#system-health).
+- **System health**: eleven read-only checks, from failed services and a needed restart to Arch news since your last update and drive health, in the GUI ([GUI Tour](GUI-Tour#system-health)), in the TUI ([Actions](Actions#system-health-tui)) and as a Health row in the [DMS Widget](DMS-Widget#the-health-row).
+- **Held updates**: the AUR updates held back by the cooldown or the AUR audit, in the GUI and the TUI ([Actions](Actions#held-updates-tui)).
 - **Repair broken packages**, **Delete old downloads**, **Disable unused services**, **Audit AUR packages**, **Run topgrade**.
 - An **end-of-run summary**: packages changed, space freed per area, what needs your attention (a restart, new `.pacnew` files, an AUR warning). See [Run Summary](Run-Summary).
 - **Logs** of the last five runs, and a state file the widget reads.

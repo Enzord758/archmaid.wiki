@@ -20,7 +20,9 @@ The menu lists the actions ([Actions](Actions)). Move with the arrow keys or `j`
 3. The run page shows a live checklist and the output of the current step. `ctrl+c` while a step runs asks whether to abort it.
 4. At the end the summary screen shows what changed ([Run Summary](Run-Summary)). Enter or Esc returns to the menu, `l` opens the logs, `q` quits.
 
-Options: `--dryrun`, `--downloads <folder>` (the folder "Delete old downloads" cleans), `--version`, `--help`. See [Configuration and State](Configuration-and-State).
+The menu also has **System health** and **Held updates**, two read-only screens ([Actions](Actions#system-health-tui)); when something needs attention the menu line says so.
+
+Options: `--dryrun`, `--downloads <folder>` (the folder "Delete old downloads" cleans), `--health-report`, `--version`, `--help`. See [Configuration and State](Configuration-and-State).
 
 ## 3. First run in the GUI
 

@@ -52,7 +52,7 @@ Both caches are measured first and the sizes are shown. The package-cache row wa
 
 ![The System health sheet: the rows that need you first, then System, Packages and Hardware](images/health-sheet.png)
 
-The **System health** cell on the Overview (since v2.6.0) runs eleven read-only checks: nothing is changed, nothing runs as root and no password is asked. When everything is fine the cell looks like the other cells. When something needs you it turns amber, with a `look` tag and a line such as "3 things need your attention". Click it for the sheet.
+The **System health** cell on the Overview (since 0.6.1-beta) runs eleven read-only checks: nothing is changed, nothing runs as root and no password is asked. When everything is fine the cell looks like the other cells. When something needs you it turns amber, with a `look` tag and a line such as "3 things need your attention". Click it for the sheet. The TUI has the same checks ([System health (TUI)](Actions#system-health-tui)), and the [DMS Widget](DMS-Widget#the-health-row) shows their result in a Health row.
 
 The sheet lists what needs your attention first, then the rest under **System**, **Packages** and **Hardware**:
 
@@ -72,7 +72,7 @@ The sheet lists what needs your attention first, then the rest under **System**,
 
 - A row may have a button. **Copy command** puts a command on the clipboard for you to paste in a terminal (hover the button to see it; the notice after the click repeats it) (for example `journalctl -b -u bluetooth.service`, `sudo pacdiff` or `sudo rm /var/lib/pacman/db.lck`); archmaid never runs it. **Read on archlinux.org** (or **Open**) opens the page in your browser.
 - A check that can't run (no network, udisks2 not running) is shown as unknown with a `?` and doesn't count.
-- **Ignore** (since v2.8.0): a row that needs you has an **Ignore** button for something you have decided to live with, such as a service you don't use that keeps failing. You ignore the exact thing, not the whole check: that unit, that kernel version, that package. If a row names several things, a small list lets you ignore one or all. Ignored things stop counting and move to an **IGNORED** section at the bottom of the sheet, greyed, with **Undo**. Anything new in the same check (another unit failing, a newer kernel) still turns it amber. The list is kept in `~/.local/state/archmaid/health-ignore.json`; it is the only thing System health ever writes, and only when you press Ignore or Undo.
+- **Ignore** (since 0.8.1-beta): a row that needs you has an **Ignore** button for something you have decided to live with, such as a service you don't use that keeps failing. You ignore the exact thing, not the whole check: that unit, that kernel version, that package. If a row names several things, a small list lets you ignore one or all. Ignored things stop counting and move to an **IGNORED** section at the bottom of the sheet, greyed, with **Undo**. Anything new in the same check (another unit failing, a newer kernel) still turns it amber. The list is kept in `~/.local/state/archmaid/health-ignore.json`; it is the only thing System health ever writes, and only when you press Ignore or Undo.
 - The checks run when the window opens, every 30 minutes, when you come back to the Overview after 5 minutes, and after every run. **Check again** runs them now.
 
 Three checks use the network, as you: the news feed (kept in `~/.cache/archmaid/arch-news.xml` and fetched at most every 3 hours), the AUR lookup and the mirror's `lastsync`. See [[Security-Model]].
@@ -82,6 +82,8 @@ Three checks use the network, as you: the news feed (kept in `~/.cache/archmaid/
 ![The Run topgrade confirm with an Arch news post at the top](images/topgrade-news.png)
 
 ## Held updates
+
+![The Held updates sheet: the cooldown rows with their age and when they are free, and an audit hold](images/gui-held-updates.png)
 
 Some AUR updates are held back on purpose, so they are not counted as waiting:
 
@@ -177,7 +179,7 @@ Five cards, two to a line (one under about 720 px). The page opens at the top ea
 - **Log folder:** where the runs are kept; **Open folder**.
 - **Appearance:** the **Glass look** switch and the **Blur behind window** row (see [Glass look](#glass-look) below).
 
-A setting applies to the next run (Appearance applies at once). Under the cards, the page says where the settings file is saved and ends with the **About** line, which gives the build's version (for example `About: archmaid 2.1.0`). Quote that line when you report a bug. More on files and folders: [[Configuration-and-State]].
+A setting applies to the next run (Appearance applies at once). Under the cards, the page says where the settings file is saved and ends with the **About** line, which gives the build's version (for example `About: archmaid 1.0.0`). Quote that line when you report a bug. More on files and folders: [[Configuration-and-State]].
 
 ## The narrow layout
 
@@ -197,7 +199,7 @@ The window can go down to 300 by 340 px. When it is short, the system meters in 
 
 ## Glass look
 
-Settings > Appearance has a **Glass look** switch (since v2.5.0). Off, the default, is the normal look. On gives a translucent window with rounder corners, light edges and a faint sheen, and no corner marks. Dialogs, the Run output, the logs and the PKGBUILD text stay nearly opaque, so they always read well. It applies at once, with no restart, in the light and the dark theme, and the page keeps the same layout and alignment as the default look.
+Settings > Appearance has a **Glass look** switch (since 0.4.0-beta). Off, the default, is the normal look. On gives a translucent window with rounder corners, light edges and a faint sheen, and no corner marks. Dialogs, the Run output, the logs and the PKGBUILD text stay nearly opaque, so they always read well. It applies at once, with no restart, in the light and the dark theme, and the page keeps the same layout and alignment as the default look.
 
 ![The Overview with the glass look in the dark theme, over a colourful window that Hyprland blurs](images/glass-overview-dark.png)
 
@@ -214,6 +216,12 @@ The blur behind the window comes from your compositor (on Hyprland, `decoration:
 If you see sharp text from other windows through archmaid, your compositor isn't blurring: set **Off**, or turn the compositor's blur on.
 
 The [DMS widget](DMS-Widget) has no switch of its own: when DMS blurs its layers, the widget's top box gets a thin edge and a faint sheen in DMS's primary colour.
+
+## On GNOME
+
+![The Overview on GNOME](images/gnome-overview.png)
+
+The GUI is a plain GTK4/libadwaita application, so it also works on GNOME and KDE Plasma, not only under Hyprland. Where the compositor does not blur what is behind the window, the [glass look](#glass-look) is just translucent, and its sheets stay fully opaque so their text stays readable.
 
 ## Dark theme
 

@@ -66,6 +66,8 @@ Open the sheet from the Overview's System health cell: the rows at the top say w
 - **AUR packages**: "gone" only names packages the AUR audit has seen in the AUR before. Your own local builds are counted as local builds, never as a problem, and a package flagged out of date is a note, not a problem.
 - **Something you can't or won't fix keeps the cell amber**: press **Ignore** on that row. New problems in the same check still show.
 - **Drive health** shows `?` when udisks2 isn't running; archmaid doesn't start it.
+- **In the TUI**, open System health from the menu (the menu line says how many things need attention): `c` copies a row's command, `o` prints its link, `i` ignores and `u` undoes, `r` re-runs ([Actions](Actions#system-health-tui)).
+- **The widget's Health row says "Not checked yet"**: there is no `health.json`, or it is older than 3 days. Enable the [timer](Installation#enable-the-updates-timer), or run `archmaid --health-report` once.
 
 ## Still stuck?
 
