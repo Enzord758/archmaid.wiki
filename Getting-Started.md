@@ -41,7 +41,7 @@ Start **archmaid** from your launcher, or run `archmaid-gui`. For a tour of the 
 In this order. A step that finds nothing to do says so and moves on.
 
 1. **Audits your AUR packages** (read-only, one network request). If a package changed maintainer or gained a co-maintainer since your last audit, archmaid names it and asks before updating. The answer defaults to No; declining skips only the update, and the rest of the cleanup still runs.
-2. **Updates the system with topgrade** (`topgrade -y --no-retry`, with hyprpm held back for the end), streaming its output.
+2. **Updates the system with topgrade** (`topgrade -y --no-ask-retry`, with hyprpm held back for the end), streaming its output.
 3. **Trims the package cache** to the 3 newest versions of each package (`paccache -r`).
 4. **Looks for orphaned packages** (after the update, so it catches the ones the update left behind). If there are any, it **asks before removing them**: the confirm gives the number of orphans and the total `pacman -Rns` would remove with their now-unneeded dependencies.
 5. **Cleans the AUR cache** (`paru -Sc` or `yay -Sc`, whichever AUR helper you use; see [Actions](Actions#aur-helper-paru-or-yay)).

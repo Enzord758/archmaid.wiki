@@ -66,11 +66,11 @@ Deletes files and folders **not changed in 30 days** from your downloads folder,
 
 In the GUI it is the **Run topgrade** button on the Overview's Updates card; in the TUI it is a menu item.
 
-Runs the AUR audit exactly as Full Cleanup does, then a system update with `topgrade -y --no-retry`, streaming its output live.
+Runs the AUR audit exactly as Full Cleanup does, then a system update with `topgrade -y --no-ask-retry`, streaming its output live.
 
 - **Needs root:** topgrade calls `sudo` itself (in the GUI this is answered with the run's one password).
 - **Asks first:** "Run a system update with topgrade?" (in the TUI the password prompt stands in for it when sudo needs one), and an AUR warning confirm if the audit flags a high-severity change.
-- **Never:** cleans caches, removes orphans or touches anything else. `--no-retry` means a failed topgrade step ends the run instead of hanging on topgrade's own "Retry?" prompt.
+- **Never:** cleans caches, removes orphans or touches anything else. `--no-ask-retry` (`--no-retry` on topgrade 16 and older) means a failed topgrade step ends the run instead of hanging on topgrade's own "Retry?" prompt, and topgrade's one-time "Breaking Changes … Continue?" notice after a major upgrade is skipped (since 1.0.3), so neither waits on a terminal nobody answers.
 
 ## Disable unused services
 
