@@ -1,6 +1,6 @@
 # archmaid
 
-archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it updates the system (`yay`, `paru` or `pacman`) and then your [updaters](Updaters) (Flatpak, Oh My Zsh and more), cleans the package and AUR caches, removes orphaned packages, ages out temp files, vacuums the journal, checks package integrity and audits your AUR packages for maintainer takeovers. Every destructive step asks first, and a **dry run** shows what would happen without doing it.
+archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it updates the system (`yay`, `paru` or `pacman`) and then your [updaters](Updaters) (Flatpak, Oh My Zsh, rustup, pipx, npm, VS Code extensions and more), cleans the package and AUR caches, removes orphaned packages, ages out temp files, vacuums the journal, checks package integrity and audits your AUR packages for maintainer takeovers. Every destructive step asks first, and a **dry run** shows what would happen without doing it.
 
 ![The Overview page of the GUI](images/overview.png)
 
