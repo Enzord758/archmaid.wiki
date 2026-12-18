@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Getting Started](Getting-Started)
 - [Actions](Actions)
+- [Updaters](Updaters)
 - [Run Summary](Run-Summary)
 - [GUI Tour](GUI-Tour)
 - [Packages](Packages)

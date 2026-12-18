@@ -24,7 +24,7 @@ sudo pacman -U "$P"/archmaid-git-r*.pkg.tar.zst "$P"/archmaid-gui-git-r*.pkg.tar
 - **Build** (`makedepends`): `git`, `go`, `gtk4`, `libadwaita`, `libgirepository`, `pkgconf`. The GUI's are needed even if you install only `archmaid-git`, because one `build()` makes both.
 - **`archmaid-git`**: `glibc`, `pacman`, `pacman-contrib` (`checkupdates`, `paccache`), `fakeroot`, `polkit`, `systemd`.
 - **`archmaid-gui-git`**: `gtk4`, `libadwaita`, `libgirepository`, `glib2`, `glibc` and the matching `archmaid-git`.
-- **Optional**: `topgrade` (the update step), an AUR helper, `paru` or `yay` (AUR cache and AUR updates), `dux-shell` (the bar widget; it replaces `dms-shell`), `udisks2` (drive health in System health).
+- **Optional**: an AUR helper, `paru` or `yay` (the update itself, AUR updates and the AUR cache; with neither, Update system runs `sudo pacman -Syu`), `flatpak`, `github-cli` and `git` (their [updaters](Updaters)), `zsh` (the Oh My Zsh updater), `dux-shell` (the bar widget; it replaces `dms-shell`), `udisks2` (drive health in System health).
 
 For the GUI, polkit's text agent `pkttyagent` (part of `polkit`) lets it ask for the password in its own dialog. Without it the GUI falls back to your desktop's polkit agent (for example polkit-gnome) and says so in its status line; with neither, root steps end as "Not authorised".
 
@@ -79,3 +79,5 @@ sudo pacman -R archmaid-gui-git archmaid-git
 ```
 
 Remove the widget from the bar first if you like. Your data stays until you delete it: `~/.local/state/archmaid/` (logs and state) and `~/.config/archmaid/gui.json` (GUI settings). See [Configuration and State](Configuration-and-State).
+
+**Since 1.1.0 archmaid does not use topgrade.** If you had installed it for archmaid you can remove it (and `~/.config/topgrade.toml`, if nothing else uses it): see [Updaters](Updaters#moving-from-topgrade).

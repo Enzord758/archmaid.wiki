@@ -31,10 +31,13 @@ The Settings page keeps these in `~/.config/archmaid/gui.json` (mode 0600):
 
 The downloads folder is the first existing of: `--downloads` / the GUI setting, `$ARCHMAID_DOWNLOADS`, `XDG_DOWNLOAD_DIR` from `~/.config/user-dirs.dirs`, `~/Downloads`, `~/Download`.
 
+## Updaters
+
+The updaters that run after the system update are chosen in the TUI's Updaters screen and the GUI's Settings, and saved to `~/.config/archmaid/updaters.json` (mode 0600; `$XDG_CONFIG_HOME` is honoured). The file is optional. Its keys (`aur_helper`, `disabled`, `enabled`, `git_repos`, `custom`) and an example are on the [Updaters](Updaters#updatersjson) page.
+
 ## Environment
 
-- **`NO_COLOR`** (set and not empty) turns off the colour archmaid asks the update tools for in the run output (topgrade, yay, the root helper's pacman). Logs and state files are always plain text.
-- **`VISUAL`**, **`EDITOR`**: the editor for Edit topgrade config (else `nano`).
+- **`NO_COLOR`** (set and not empty) turns off the colour archmaid asks the update tools for in the run output (yay or paru, the pacman they run, the root helper's pacman). Logs and state files are always plain text.
 - **`ARCHMAID_DOWNLOADS`**: the downloads folder (see above).
 - **`TERMINAL`**: used by the [widget](DMS-Widget) to start the TUI.
 
@@ -44,7 +47,7 @@ Private (folders 0700, files 0600). Nothing here needs root.
 
 | Path | What it is |
 | --- | --- |
-| `<YYYYMMDD-HHMM>/` | One folder per real run (a second run in the same minute gets a `-NN` suffix). Files per category: `topgrade.log`, `orphans.log`, `cleanup.log`, `audit.log`, plus check logs from the discovery actions. |
+| `<YYYYMMDD-HHMM>/` | One folder per real run (a second run in the same minute gets a `-NN` suffix). Files per category: `update.log` (the system update and the updaters; folders from before 1.1.0 hold `topgrade.log` instead, which the Logs list as "Topgrade (old runs)"), `orphans.log`, `cleanup.log`, `audit.log`, plus check logs from the discovery actions. |
 | `dryrun/` | The one reused folder every dry run logs to. |
 | `last-run.json` | How the last real action ended. One record, overwritten each run. |
 | `aur-maintainers.json` | The AUR snapshot (maintainers and co-maintainers) the next audit compares against. |
@@ -55,7 +58,7 @@ Private (folders 0700, files 0600). Nothing here needs root.
 
 ### Run logs and the five kept runs
 
-Ordinary steps log only their failures. topgrade, the AUR audit and the steps that remove or overwrite something (orphans, cache and temp wipes, services, downloads, repair) log their outcome even on success. The **newest 5 run folders are kept**; the oldest goes when a real run writes its first entry, never at startup, and never because of a dry run. Read logs with View log in the TUI or the Logs page in the GUI. Logs are sanitised: terminal escapes from foreign output are stripped.
+Ordinary steps log only their failures. The update and the updaters, the AUR audit and the steps that remove or overwrite something (orphans, cache and temp wipes, services, downloads, repair) log their outcome even on success. The **newest 5 run folders are kept**; the oldest goes when a real run writes its first entry, never at startup, and never because of a dry run. Read logs with View log in the TUI or the Logs page in the GUI. Logs are sanitised: terminal escapes from foreign output are stripped.
 
 ### `last-run.json`
 
@@ -65,7 +68,7 @@ Ordinary steps log only their failures. topgrade, the AUR audit and the steps th
  "summary":{"upgraded":47,"aur":6,"freed_bytes":3328599654,"attention":["Restart recommended"]}}
 ```
 
-- `action` is the menu id: `fullcleanup`, `clearcaches`, `repair`, `downloads`, `topgrade`, `services`, `auraudit` (older records may say `usercache` or `wipecache`).
+- `action` is the menu id: `fullcleanup`, `clearcaches`, `repair`, `downloads`, `update`, `services`, `auraudit` (older records may say `topgrade`, which is the same action as `update`, or `usercache` or `wipecache`).
 - `outcome`: `ok`, `failed`, `incomplete` (steps never ran because root was refused), `aborted`, or `nothing-found` (the action looked and found nothing to do). A run in which nothing ran (a declined confirm, a cancelled password) leaves the file as it was, so it always describes the last run that did something; a file written before 0.7.0-beta may still say `cancelled`.
 - `summary` is the [run summary](Run-Summary) reduced to its headline numbers (a Packages run has `installed` and `removed`, counts of packages, in place of `upgraded`); it is absent when the run had nothing to report. A dry run writes `dryrun/last-run.json` instead and never touches this file.
 

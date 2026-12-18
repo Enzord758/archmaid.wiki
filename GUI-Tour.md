@@ -19,7 +19,7 @@ The Overview is where everything starts.
 
 - **The hero** is *Full Cleanup (Recommended)*. Its kicker says how many steps the plan has and how many of them run as root in one authorisation. Below it is the plan as numbered steps, each tagged where it needs privilege or asks you something (see the tags below). **Run Full Cleanup** starts it. **Dry run first** runs the same plan once as a dry run: nothing on the system changes and no password is asked.
 - **Last run** shows the last run that did something: its action, how long ago it ended and an outcome tag (`OK`, `FAILED`, `ABORTED` ...), with any issues under it, the log files that run wrote, and **Open in Logs**. It reads `last-run.json` and never changes it. See [[Configuration-and-State]].
-- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held back, and when the count was checked. When something is held, "**N held ›**" is an underlined link to the [held updates](#held-updates). It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Run topgrade** is always there: it is the Overview's way into a system update. Both buttons are off while a run goes.
+- **Updates**, beside Last run (under it in a window narrower than about 1264 px), shows how many updates are waiting, how many AUR updates are held back, and when the count was checked. When something is held, "**N held ›**" is an underlined link to the [held updates](#held-updates). It reads the same `updates-cache.json` as the timer and the [DMS widget](DMS-Widget). **Check for updates** runs the check now, as you and with no password. If the timer's own check is already running, it is restarted, so the count you get is always from after your click; the card says "Checking…" until that new count arrives, or "Check failed" with the reason. Last run's age and the "checked … ago" line move on by themselves while the window is open. **Update system** is always there: it is the Overview's way into a system update. Both buttons are off while a run goes.
 - **The six cells** start one action each with a click. Each has a one-line description:
 
   | Cell | Tag | What it does |
@@ -36,7 +36,7 @@ The Overview is where everything starts.
 **Tags** tell you before the click whether a password may follow:
 
 - `root`: archmaid runs the step as root through its polkit helper (see [[Security-Model]]).
-- `sudo`: the step runs as you and gets root through its own `sudo` (topgrade).
+- `sudo`: the step runs as you and gets root through its own `sudo` (the system update: the AUR helper's `sudo`, or `sudo pacman -Syu`).
 - `asks`: the step has its own confirmation (for example the orphan list).
 - No tag: it runs as you, with no elevation.
 
@@ -77,9 +77,9 @@ The sheet lists what needs your attention first, then the rest under **System**,
 
 Three checks use the network, as you: the news feed (kept in `~/.cache/archmaid/arch-news.xml` and fetched at most every 3 hours), the AUR lookup and the mirror's `lastsync`. See [[Security-Model]].
 
-**Arch news before you update.** When there is a news post since your last full update, the Run topgrade and Full Cleanup confirms show it at the top ("Read before updating", the title and a link). It never blocks the run; read it, then decide.
+**Arch news before you update.** When there is a news post since your last full update, the Update system and Full Cleanup confirms show it at the top ("Read before updating", the title and a link). It never blocks the run; read it, then decide.
 
-![The Run topgrade confirm with an Arch news post at the top](images/topgrade-news.png)
+![The Update system confirm with an Arch news post at the top](images/update-news.png)
 
 ## Held updates
 
@@ -118,7 +118,7 @@ The Run page opens when a queue starts and shows the whole run.
 
 - **Header:** the run's state (`Running · step 2 of 9`), when it started, an elapsed timer, counters (done, failed, skipped) and a segment bar with one segment per step.
 - **Timeline:** one row per step with a state marker, number, title, tag and state line (`Running`, `Done · 1.2 s`, `Failed`, `Skipped`, `Not authorised`). The running step, any failed step and the last step that ran are open and show their output; finished steps fold to a one-line summary once the next step starts. Click a step's title row to open or fold it by hand; that choice then sticks for the run.
-- **Live output** is the step's terminal output with colour kept: topgrade and pacman/yay colours show as the tool drew them. The view follows the newest line. Scroll up (wheel, scrollbar or arrow keys) to stop following; reaching the bottom again resumes.
+- **Live output** is the step's terminal output with colour kept: yay, paru and pacman colours show as the tool drew them. The view follows the newest line. Scroll up (wheel, scrollbar or arrow keys) to stop following; reaching the bottom again resumes.
 - **Stop** appears in the header bar only while a run is going. It stops the running step; what it already changed stays changed.
 
 ### When the run is finished
@@ -144,7 +144,7 @@ Decisions come up as dialogs over the window, one at a time. Escape or the close
 - **Audit report:** the findings with their flags, and an Accept button when you may go on.
 - **Password dialogs** (there are three, and the dialog says which):
   - up front, when the run needs `sudo` before it starts;
-  - mid-run, when topgrade or yay asks for `sudo`; the dialog names who asked;
+  - mid-run, when yay or paru asks for `sudo`; the dialog names who asked;
   - polkit, titled *Authorise archmaid's Root Steps*, when the root helper needs your authorisation.
 
   ![archmaid's own polkit password dialog](images/password-dialog.png)
@@ -161,7 +161,7 @@ Every run keeps a folder of logs; Logs lets you read them without leaving the ap
 ![The Logs page](images/logs.png)
 
 - **Runs** (left): one row per run folder, newest first, with the categories it holds. The newest runs are kept (see the Log folder card in Settings).
-- **Log** (right): pick a category with the toggles at the top (Topgrade, Orphan removal, AUR audit, Cleanup ...). Entries show their outcome and time; topgrade's output is split into collapsible sections.
+- **Log** (right): pick a category with the toggles at the top (Update, Orphan removal, AUR audit, Cleanup ...; runs from before 1.1.0 are under "Topgrade (old runs)"). Entries show their outcome and time; the update's output is split into collapsible sections.
 - The search button filters the open log. The folder button opens the run's folder in your file manager.
 - **Open in Logs** on the Overview jumps to the last run.
 
@@ -171,13 +171,14 @@ Logs only reads; it never changes or deletes anything.
 
 ![The Settings page](images/settings.png)
 
-Five cards, two to a line (one under about 720 px). The page opens at the top each time you come to it.
+Four cards, two to a line (one under about 720 px), and the Updaters card across the full width under them. The page opens at the top each time you come to it.
 
 - **Dry run:** a switch that makes every action a dry run. Dry runs log under `dryrun/` and ask for no authorisation.
 - **Downloads folder:** the folder *Delete old downloads* cleans. Leave it empty to find it automatically. Your home folder, or a folder above it, is refused.
-- **Topgrade config file:** **Open in editor** and **Show in folder** for topgrade's own config.
+
 - **Log folder:** where the runs are kept; **Open folder**.
 - **Appearance:** the **Glass look** switch and the **Blur behind window** row (see [Glass look](#glass-look) below).
+- **Updaters:** the tools Update system also updates, after the system packages (see [Updaters](Updaters)). Each found tool is a row with a switch that saves at once (`~/.config/archmaid/updaters.json`), a risk tag and, for Flatpak (system), "asks polkit"; tools that aren't installed sit in a collapsed "Not installed" group with the reason. Under Git repositories you add and remove the repositories to pull. Your own `custom` entries are listed and cannot be edited here. **Rescan** looks again and re-reads the file; if the file is malformed a banner shows the error and nothing is written over it.
 
 A setting applies to the next run (Appearance applies at once). Under the cards, the page says where the settings file is saved and ends with the **About** line, which gives the build's version (for example `About: archmaid 1.0.0`). Quote that line when you report a bug. More on files and folders: [[Configuration-and-State]].
 

@@ -17,7 +17,7 @@ Type a name or a word from the description in the box.
 
 The page never refreshes the package lists (no `pacman -Sy`). It tells you how old they are on the confirm sheet ("Package lists are 3 h old"); a system update refreshes them. A list older than a week is shown as a warning.
 
-The page does re-read pacman's database (what is installed, and the details of the selected package) after every run it starts, after a topgrade or Full Cleanup, and whenever the page is shown. A package that pacman installed or removed outside archmaid therefore appears without a restart.
+The page does re-read pacman's database (what is installed, and the details of the selected package) after every run it starts, after an Update system or Full Cleanup, and whenever the page is shown. A package that pacman installed or removed outside archmaid therefore appears without a restart.
 
 ## Details
 
@@ -51,7 +51,7 @@ archmaid does not run `pacman -Sy`, `--overwrite` or `-dd`, and it never install
 
 archmaid refuses before the sheet shows, so you never confirm something that would be refused later.
 
-- **Updates are pending.** Arch doesn't support installing on a partly updated system. When your last updates check found repository updates (the page reads the same file as the widget; it counts for 24 hours), the page shows **"N updates are waiting"** with **Update system first**, and Install is disabled. The button starts **Run topgrade**, the usual gate and Run page. When that run ends, the page re-reads the check and Install is enabled again; the install list is kept. AUR-only updates don't block. The helper also checks `pacman -Qu` itself, so a stale or missing cache doesn't let it through: the sheet then says "Update the system first".
+- **Updates are pending.** Arch doesn't support installing on a partly updated system. When your last updates check found repository updates (the page reads the same file as the widget; it counts for 24 hours), the page shows **"N updates are waiting"** with **Update system first**, and Install is disabled. The button starts **Update system**, the usual gate and Run page. When that run ends, the page re-reads the check and Install is enabled again; the install list is kept. AUR-only updates don't block. The helper also checks `pacman -Qu` itself, so a stale or missing cache doesn't let it through: the sheet then says "Update the system first".
 - **A conflict or replacement.** A package that replaces or conflicts with an installed one (`gvim` replacing `vim`) is refused with the names, for example "remove vim first, then install gvim.": remove the old package first, then install the new one, as two runs. An item that would be an upgrade of an installed package also counts as an update.
 - **Not found.** The name isn't in a repository.
 - **pacman is busy.** Another package operation or pacman itself is running; try again when it is done.

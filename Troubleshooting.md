@@ -3,7 +3,7 @@
 ## Why was my password asked twice?
 
 - **TUI.** One popup up front covers the run. It comes back mid-run only when something needs to re-authenticate (your sudo ticket lapsed during a long update, or `timestamp_timeout=0` is set), and the popup **names the program that asked**. With Clear caches, if you tick both rows, `~/.cache` is cleared first and the password is asked right before the package cache.
-- **GUI.** One prompt per run, kept in memory for that run only. An AUR install with missing repo dependencies has two root steps, but the second is answered with the kept password, so you are asked once (the sheet says "once" or "up to twice", and a dry run asks nothing). A second prompt means something *other than archmaid's own steps* asked, and it appears in the desktop dialog with its own name (a `sudo` inside an AUR package's build, for example). The GUI keeps nothing for a run if `PATH` has a `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` (or a relative entry) before `/usr/bin/sudo`: then every prompt asks you, and the run's output and the topgrade log name the file.
+- **GUI.** One prompt per run, kept in memory for that run only. An AUR install with missing repo dependencies has two root steps, but the second is answered with the kept password, so you are asked once (the sheet says "once" or "up to twice", and a dry run asks nothing). A second prompt means something *other than archmaid's own steps* asked, and it appears in the desktop dialog with its own name (a `sudo` inside an AUR package's build, for example). The GUI keeps nothing for a run if `PATH` has a `sudo`, `su`, `pkexec`, `doas`, `run0`, `please` or `sudo-rs` (or a relative entry) before `/usr/bin/sudo`: then every prompt asks you, and the run's output and the update log name the file.
 
 ## A `sudo` prompt showed up in my terminal
 
@@ -43,7 +43,7 @@ A finding stays flagged on every audit until accepted. The first audit only reco
 
 ## There are no colours (or too many)
 
-The tools archmaid runs write into a pipe, so it asks topgrade and yay for colour itself. `NO_COLOR` (set and not empty) turns that off. Colour in topgrade's own sub-tools depends on whether they honour `CLICOLOR_FORCE`. Logs are always plain text.
+The tools archmaid runs write into a pipe, so it asks yay or paru (and the pacman they run) for colour itself. `NO_COLOR` (set and not empty) turns that off. The [updaters](Updaters) get no colour switch: a tool that writes into a pipe usually turns its own off. Logs are always plain text.
 
 ## Where are the logs?
 
@@ -72,3 +72,13 @@ Open the sheet from the Overview's System health cell: the rows at the top say w
 ## Still stuck?
 
 Run a [dry run](Getting-Started#1-try-a-dry-run-first) to see what a step would do, read the run's log, and open an issue at <https://github.com/Enzord758/archmaid/issues> with the log text (look through it for anything private first).
+
+## An updater didn't run
+
+Open the run's Update log (Logs page, or View log in the TUI): every updater is a row with its reason.
+
+- **Not in the list at all:** the tool isn't installed, or the thing it updates isn't (`flatpak` with no app or runtime installed, `oh-my-zsh` with no `~/.oh-my-zsh`, `git-repos` with no repository in `git_repos`). The Settings → Updaters list has a collapsed "Not installed" group that says why.
+- **"updaters.json is invalid: …":** the file has an unknown key or a bad value, so no updater ran and nothing was guessed. Fix the line the message names (or delete the file); the Settings list shows the same error and won't write over the file. See [Updaters](Updaters#updatersjson).
+- **Skipped, nothing else:** the system update failed, was declined (the AUR warning) or was skipped, and the updaters wait for it.
+- **Flatpak (system) skipped in the TUI:** "the terminal is not held, Flatpak system apps could ask for a password on it". archmaid runs it only while it holds the terminal; an archmaid started in an unusual way (its input redirected from another terminal) doesn't. The GUI has no such limit.
+- **"archmaid: sudo is refused for user-level updaters; they run without root." in an updater's output:** the tool started `sudo` (or `su`, `doas`, `pkexec`, `run0`) by name. Updaters run without root, after archmaid dropped it. A custom entry whose `argv` is one of those programs is refused earlier, as an invalid `updaters.json`.

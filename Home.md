@@ -1,6 +1,6 @@
 # archmaid
 
-archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it updates the system through [topgrade](https://github.com/topgrade-rs/topgrade), cleans the package and AUR caches, removes orphaned packages, ages out temp files, vacuums the journal, checks package integrity and audits your AUR packages for maintainer takeovers. Every destructive step asks first, and a **dry run** shows what would happen without doing it.
+archmaid is housekeeping for **Arch Linux and CachyOS**. From one menu it updates the system (`yay`, `paru` or `pacman`) and then your [updaters](Updaters) (Flatpak, Oh My Zsh and more), cleans the package and AUR caches, removes orphaned packages, ages out temp files, vacuums the journal, checks package integrity and audits your AUR packages for maintainer takeovers. Every destructive step asks first, and a **dry run** shows what would happen without doing it.
 
 ![The Overview page of the GUI](images/overview.png)
 
@@ -21,12 +21,12 @@ Arch and CachyOS users who want routine maintenance (update, trim caches, remove
 
 ## Main features
 
-- **Full Cleanup**: AUR audit, topgrade update, package cache trim, orphan removal, AUR cache, temp files, journal and an integrity check, in a fixed order.
+- **Full Cleanup**: AUR audit, system update, package cache trim, orphan removal, AUR cache, temp files, journal and an integrity check, in a fixed order.
 - **Clear caches**: measure `~/.cache` and the package cache, then tick what to clear.
 - **Packages** (GUI): search the repositories and the AUR, install and remove from a confirm sheet; an AUR package is built as you after you have read its PKGBUILD. See [Packages](Packages).
 - **System health**: eleven read-only checks, from failed services and a needed restart to Arch news since your last update and drive health, in the GUI ([GUI Tour](GUI-Tour#system-health)), in the TUI ([Actions](Actions#system-health-tui)) and as a Health row in the [DMS Widget](DMS-Widget#the-health-row).
 - **Held updates**: the AUR updates held back by the cooldown or the AUR audit, in the GUI and the TUI ([Actions](Actions#held-updates-tui)).
-- **Repair broken packages**, **Delete old downloads**, **Disable unused services**, **Audit AUR packages**, **Run topgrade**.
+- **Repair broken packages**, **Delete old downloads**, **Disable unused services**, **Audit AUR packages**, **Update system**, and the [Updaters](Updaters) that run after the update.
 - An **end-of-run summary**: packages changed, space freed per area, what needs your attention (a restart, new `.pacnew` files, an AUR warning). See [Run Summary](Run-Summary).
 - **Logs** of the last five runs, and a state file the widget reads.
 - An opt-in **glass look** for the GUI, blurred by your compositor (Hyprland), set in Settings > Appearance. See [GUI Tour](GUI-Tour#glass-look).

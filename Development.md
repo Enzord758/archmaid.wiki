@@ -52,8 +52,8 @@ PKGBUILD and [packaging/arch/README.md](https://github.com/Enzord758/archmaid/bl
 
 ## Tests: the ground rules
 
-archmaid runs privileged commands (`sudo`, `pkexec`, `pacman`, `topgrade`,
-`yay`, `systemctl`) on its owner's own machine, so a test must never reach the
+archmaid runs privileged commands (`sudo`, `pkexec`, `pacman`,
+`yay`, `systemctl`, `flatpak`) on its owner's own machine, so a test must never reach the
 real ones. Every test package therefore runs under `internal/testenv`:
 
 ```go
@@ -64,9 +64,9 @@ func TestMain(m *testing.M) { os.Exit(testenv.Run(m)) }
 
 - points `HOME` and the `XDG_*` directories at a fresh temp dir;
 - puts **traps** first on `PATH` for the privileged and system-changing tools
-  (`su`, `sudo`, `pkexec`, `runuser`, `faillock`, `pkttyagent`, `topgrade`,
+  (`su`, `sudo`, `pkexec`, `runuser`, `faillock`, `pkttyagent`, `topgrade` (nothing runs it any more; the trap stays),
   `yay`, `paru`, `pacman`, `paccache`, `systemctl`, `journalctl`,
-  `systemd-tmpfiles`, `hyprpm`, `flatpak`, `fwupdmgr`). A trap logs its call
+  `systemd-tmpfiles`, `hyprpm`, `flatpak`, `fwupdmgr`, and every program of the updaters registry, `dms` and `gh` too; `git` and `zsh` are allowed, their updater commands asserted and never run). A trap logs its call
   and the package fails. Even read-only calls are trapped: a test must not
   depend on the machine's packages or units. A test that needs one of these
   puts its own shim first on `PATH`;

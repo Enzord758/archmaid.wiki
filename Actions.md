@@ -2,7 +2,7 @@
 
 The menu has these actions (the TUI lists them all; the GUI's Overview has a cell for each, and the logs have their own page). Every action works in a [dry run](Getting-Started#1-try-a-dry-run-first), which changes nothing.
 
-"Root" below means a step that runs as root: through `sudo` in the TUI, through the polkit root helper in the GUI. For the GUI, topgrade is tagged **sudo** because it asks for root through its own `sudo` calls.
+"Root" below means a step that runs as root: through `sudo` in the TUI, through the polkit root helper in the GUI. For the GUI, the system update is tagged **sudo** because it asks for root through the AUR helper's own `sudo` calls (or `sudo pacman -Syu`).
 
 | Action | Root? | Asks first? |
 | --- | --- | --- |
@@ -10,18 +10,18 @@ The menu has these actions (the TUI lists them all; the GUI's Overview has a cel
 | [Clear caches](#clear-caches) | only for the package cache | the pick is the confirm |
 | [Repair broken packages](#repair-broken-packages) | yes | before reinstalling |
 | [Delete old downloads](#delete-old-downloads) | no | lists the items first |
-| [Run topgrade](#run-topgrade-system-update) | yes (topgrade's sudo) | the run; an AUR warning |
+| [Update system](#update-system) | yes (the update's sudo) | the run; an AUR warning |
 | [Disable unused services](#disable-unused-services) | yes | you pick the services |
 | [Audit AUR packages](#audit-aur-packages) | no | nothing to confirm; read-only |
 | [System health](#system-health-tui) (TUI) | no | nothing to confirm; read-only |
 | [Held updates](#held-updates-tui) (TUI) | no | nothing to confirm; read-only |
-| [Edit topgrade config](#edit-topgrade-config) | no | no |
+| [Updaters](#updaters-tui) (TUI; the GUI's Settings) | no | no |
 
 ## Full Cleanup
 
-**Recommended.** Runs the whole routine in order: AUR audit, topgrade update, package cache trim (3 versions kept), orphan removal, AUR cache, temp files, journal vacuum (older than 2 weeks), integrity check and, if installed, `hyprpm update`. The steps, one by one, are in [Getting Started](Getting-Started#what-full-cleanup-does).
+**Recommended.** Runs the whole routine in order: AUR audit, system update, package cache trim (3 versions kept), orphan removal, AUR cache, temp files, journal vacuum (older than 2 weeks), integrity check, if installed `hyprpm update`, and last your [updaters](Updaters). The steps, one by one, are in [Getting Started](Getting-Started#what-full-cleanup-does).
 
-- **Needs root:** topgrade (through its own `sudo`), the cache trim, orphan removal, temp files, journal and integrity check. In the GUI all of them but topgrade run as **one** call to the root helper, so one password covers the run.
+- **Needs root:** the system update (through the AUR helper's own `sudo`, or `sudo pacman`), the cache trim, orphan removal, temp files, journal and integrity check. In the GUI all of them but the update run as **one** call to the root helper, so one password covers the run. The updaters at the end do not get root.
 - **Asks first:** "Proceed with full cleanup?" before anything starts (in the TUI, when a password is needed, the password prompt is the gate). Then, if the audit finds a high-severity change in your AUR packages, a confirm naming them before the update (default No; declining skips only the update). And a confirm before the orphans go, with both counts.
 - **Never:** wipes the whole package cache (it keeps 3 versions of each package; use Clear caches for that); removes anything you did not confirm; touches your downloads, `~/.cache` or services.
 
@@ -60,17 +60,17 @@ Deletes files and folders **not changed in 30 days** from your downloads folder,
 
 ## AUR helper: paru or yay
 
-**AUR helper: paru or yay** (since 0.7.1-beta). archmaid picks it the way topgrade does: the `arch_package_manager` in your topgrade config (`[linux]`) if it is paru or yay and installed, else the first installed of paru, yay. With neither installed, the AUR cache step is skipped with a note. AUR updates held by a cooldown (yay's age tags) are only known with yay; paru reports none as held.
+**AUR helper: paru or yay** (since 0.7.1-beta). archmaid picks it from `aur_helper` in [`updaters.json`](Updaters#updatersjson) if that is paru or yay and installed (before 1.1.0 it read topgrade's `arch_package_manager`), else the first installed of paru, yay. With neither installed, the AUR cache step is skipped with a note. AUR updates held by a cooldown (yay's age tags) are only known with yay; paru reports none as held.
 
-## Run topgrade (system update)
+## Update system
 
-In the GUI it is the **Run topgrade** button on the Overview's Updates card; in the TUI it is a menu item.
+In the GUI it is the **Update system** button on the Overview's Updates card; in the TUI it is a menu item. (Before 1.1.0 it was "Run topgrade".)
 
-Runs the AUR audit exactly as Full Cleanup does, then a system update with `topgrade -y --no-ask-retry`, streaming its output live.
+Runs the AUR audit exactly as Full Cleanup does, then the system update, streaming its output live: `yay -Syu --noconfirm` or `paru -Syu --noconfirm` with the helper's menus switched off (`--cleanmenu=false --diffmenu=false --editmenu=false` for yay; `--skipreview --noupgrademenu` for paru) so nothing waits for an answer, and the helper's programs pinned to the system's (`--sudo`, `--pacman`, `--makepkg`, `--git`, `--gpg`); or `sudo pacman -Syu --noconfirm` when no AUR helper is installed. When it succeeds, archmaid drops root access and runs your [updaters](Updaters).
 
-- **Needs root:** topgrade calls `sudo` itself (in the GUI this is answered with the run's one password).
-- **Asks first:** "Run a system update with topgrade?" (in the TUI the password prompt stands in for it when sudo needs one), and an AUR warning confirm if the audit flags a high-severity change.
-- **Never:** cleans caches, removes orphans or touches anything else. `--no-ask-retry` (`--no-retry` on topgrade 16 and older) means a failed topgrade step ends the run instead of hanging on topgrade's own "Retry?" prompt, and topgrade's one-time "Breaking Changes … Continue?" notice after a major upgrade is skipped (since 1.0.3), so neither waits on a terminal nobody answers.
+- **Needs root:** the AUR helper calls `sudo` itself (in the GUI this is answered with the run's one password); the updaters after it do not.
+- **Asks first:** "Update the system (repo and AUR packages)?" (in the TUI the password prompt stands in for it when sudo needs one), and an AUR warning confirm if the audit flags a high-severity change.
+- **Never:** cleans caches, removes orphans or touches anything else. A failed update ends the run with its error and the updaters don't run; it never waits on a question, because the commands that would ask one have their menus switched off.
 
 ## Disable unused services
 
@@ -90,7 +90,7 @@ A **read-only check** of your foreign packages (`pacman -Qqm`) against the AUR, 
 It compares with a snapshot saved by your previous audit (`aur-maintainers.json`); the first audit only records the baseline. High findings stay flagged on every audit until you accept them (the `a` key on the report in the TUI, or the "yes" at the update gate).
 
 - **Needs root:** no.
-- **Asks first:** nothing; it changes nothing. (Full Cleanup and Run topgrade run it first and gate the update on a high finding.)
+- **Asks first:** nothing; it changes nothing. (Full Cleanup and Update system run it first and gate the update on a high finding.)
 - **Never:** changes your system. Its only network call is the AUR RPC (one request); a dry run reads the snapshot but doesn't advance it.
 
 ## System health (TUI)
@@ -125,13 +125,12 @@ For each held update the screen prints the command to run yourself, for example 
 
 - **Needs root:** no. **Asks first:** no; it only reads.
 
-## Edit topgrade config
+## Updaters (TUI)
 
-In the TUI it is a menu item; in the GUI it is on the Settings page (Open in editor). Opens `~/.config/topgrade.toml` in `$VISUAL`, else `$EDITOR`, else `nano`, handing the terminal to it. If the file doesn't exist, it is created first with sane defaults (`assume_yes`, `cleanup`, `aur_command = "yay"` and a commented skip list).
+In the TUI it is a menu item; in the GUI it is the Updaters card on the Settings page. It lists the [updaters](Updaters) that run after the system update, switches them on and off, lists the git repositories to pull and rescans the machine. **Space** toggles, **a** adds a git repository (type the path), **x** removes one, **r** rescans, **s** saves, **Esc** goes back. Saves to `~/.config/archmaid/updaters.json`.
 
-- **Needs root:** no.
-- **Asks first:** no. **Never:** overwrites an existing config; edits anything outside that one file.
+- **Needs root:** no. **Asks first:** no. **Never:** runs an updater (Update system does), or writes over a file it can't read.
 
 ## View log
 
-Pick a run and a category (topgrade, orphans, cleanup, AUR audit) and read its log. In the GUI this is the Logs page. See [Configuration and State](Configuration-and-State).
+Pick a run and a category (update, orphans, cleanup, AUR audit; runs from before 1.1.0 are "Topgrade (old runs)") and read its log. In the GUI this is the Logs page. See [Configuration and State](Configuration-and-State).

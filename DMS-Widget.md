@@ -78,13 +78,13 @@ When the widget has the list of pending packages, the Updates row ends in a chev
 - It is read-only: nothing in it opens or runs anything.
 - It shows only while the count is fresh (under 3 days). With an older file, or one that has no list, the row has no chevron and does nothing.
 
-**After you update archmaid:** the list comes from the new `updates-cache.json` format (v3, see [Configuration and State](Configuration-and-State#updates-cachejson)). Until the [timer](#the-timer) runs again (up to 30 minutes), or a run with topgrade ends, the file is still the old one and the row has no chevron. To get the list at once, run `systemctl --user start archmaid-updates-check.service`. Reload the widget too (see [Updating or trying a change](#updating-or-trying-a-change)), because an older widget can't read the v3 file.
+**After you update archmaid:** the list comes from the new `updates-cache.json` format (v3, see [Configuration and State](Configuration-and-State#updates-cachejson)). Until the [timer](#the-timer) runs again (up to 30 minutes), or an Update system run ends, the file is still the old one and the row has no chevron. To get the list at once, run `systemctl --user start archmaid-updates-check.service`. Reload the widget too (see [Updating or trying a change](#updating-or-trying-a-change)), because an older widget can't read the v3 file.
 
 ## The timer
 
 `archmaid-updates-check.timer` is a systemd **user** timer (no root, no sudo). It starts 3 minutes after your session and then runs every 30 minutes (with up to 5 minutes' random delay, low CPU and I/O priority). Each run executes `checkupdates` (pacman-contrib, with its own temporary database) and, when yay is installed, `yay -Qua` (a query as you, 120 s timeout), and writes `updates-cache.json` in the state folder, with the counts and the packages found. If `checkupdates` fails (you are offline), the old file stays. After each check, also when it failed, the script runs `archmaid --health-report` to refresh `health.json` for the Health row (a failure there never fails the check).
 
-After a real Full Cleanup or Run topgrade that got as far as topgrade, archmaid starts the check once more, so the count updates within seconds instead of up to 30 minutes.
+After a real Full Cleanup or Update system whose update step started, archmaid starts the check once more, so the count updates within seconds instead of up to 30 minutes.
 
 Enable: `systemctl --user enable --now archmaid-updates-check.timer`. Disable: `systemctl --user disable --now archmaid-updates-check.timer`.
 

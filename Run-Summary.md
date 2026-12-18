@@ -60,7 +60,7 @@ Audit       2 findings (1 high): evil-bin, meh
 
 ## The outcome line
 
-Below the block, a clean run says what the action did: "Caches cleared", "Broken packages repaired", "Old downloads deleted", "Unused services disabled", "AUR audit finished"; Full Cleanup and topgrade keep their own wording. A run can instead end as **failed** (a step failed), **incomplete** (nothing failed, but steps never ran because root was refused), **aborted** (stopped part-way) or **cancelled** (nothing ran).
+Below the block, a clean run says what the action did: "Caches cleared", "Broken packages repaired", "Old downloads deleted", "Unused services disabled", "AUR audit finished"; Full Cleanup and Update system keep their own wording. A run can instead end as **failed** (a step failed), **incomplete** (nothing failed, but steps never ran because root was refused), **aborted** (stopped part-way) or **cancelled** (nothing ran).
 
 ## The widget line
 
