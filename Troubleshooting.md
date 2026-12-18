@@ -47,7 +47,11 @@ The tools archmaid runs write into a pipe, so it asks yay or paru (and the pacma
 
 ## Where are the logs?
 
-`~/.local/state/archmaid/<YYYYMMDD-HHMM>/`, one file per category, and the newest 5 runs are kept. Dry runs log to `~/.local/state/archmaid/dryrun/`. In the TUI use View log (or `l` on the summary screen); in the GUI use the Logs page; the widget's **Log folder** button opens the folder. See [Configuration and State](Configuration-and-State#the-state-folder-localstatearchmaid).
+`~/.local/state/archmaid/<YYYYMMDD-HHMM>/`, one file per category, and the newest 5 runs are kept. Since 1.3.0 every run has its own folder: a second run in the same minute gets `<YYYYMMDD-HHMM>-02`, then `-03`, and so on. Dry runs log to `~/.local/state/archmaid/dryrun/`. In the TUI use View log (or `l` on the summary screen); in the GUI use the Logs page; the widget's **Log folder** button opens the folder. See [Configuration and State](Configuration-and-State#the-state-folder-localstatearchmaid).
+
+## I stopped archmaid while pacman was working
+
+Since 1.3.0 Stop, Stop and Quit and closing the window ask *Stop while pacman is working?* first (Keep running is the default). If you chose **Stop anyway**, archmaid closed, but pacman runs as root and archmaid can't stop it: it finishes its transaction and hooks on its own. Wait until `/var/lib/pacman/db.lck` is gone (usually within a minute) before you start another update, then `pacman -Dk` checks the database.
 
 ## Full Cleanup didn't remove the package cache
 

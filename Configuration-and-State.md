@@ -58,7 +58,7 @@ Private (folders 0700, files 0600). Nothing here needs root.
 
 ### Run logs and the five kept runs
 
-Ordinary steps log only their failures. The update and the updaters, the AUR audit and the steps that remove or overwrite something (orphans, cache and temp wipes, services, downloads, repair) log their outcome even on success. The **newest 5 run folders are kept**; the oldest goes when a real run writes its first entry, never at startup, and never because of a dry run. Read logs with View log in the TUI or the Logs page in the GUI. Logs are sanitised: terminal escapes from foreign output are stripped.
+Ordinary steps log only their failures. The update and the updaters, the AUR audit and the steps that remove or overwrite something (orphans, cache and temp wipes, services, downloads, repair) log their outcome even on success. Every run has its own folder (`YYYYMMDD-HHMM`, then `-02`, `-03` for more runs in the same minute). The **newest 5 run folders are kept**; the oldest goes when a real run writes its first entry, never at startup, and never because of a dry run. Read logs with View log in the TUI or the Logs page in the GUI. Logs are sanitised: terminal escapes from foreign output are stripped.
 
 ### `last-run.json`
 

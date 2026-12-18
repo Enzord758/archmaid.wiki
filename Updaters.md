@@ -1,6 +1,6 @@
 # Updaters
 
-Since 1.1.0 archmaid no longer uses topgrade; 1.2.0 added the language, JavaScript, tmux and editor updaters. **Update system** (and Full Cleanup) updates the system itself, and then runs your **updaters**: the user-level tools on your machine that have something to update. This page is what they are, how to choose which run, and the one file that holds the choice.
+Since 1.1.0 archmaid no longer uses topgrade; 1.2.0 added the language, JavaScript, tmux and editor updaters, and 1.3.0 Lensfun, GitHub CLI skills and Go tools. **Update system** (and Full Cleanup) updates the system itself, and then runs your **updaters**: the user-level tools on your machine that have something to update. This page is what they are, how to choose which run, and the one file that holds the choice.
 
 ## What runs, in what order
 
@@ -30,12 +30,15 @@ If the system update fails, is declined (the AUR warning) or is skipped, no upda
 | `pnpm-global` | `pnpm update --global`, with the same rule for `pnpm root --global`. With no global folder yet, the skipped row shows pnpm's own message; run `pnpm setup` | `pnpm` is on your `PATH` |
 | `tmux-tpm` | `<tpm>/bin/update_plugins all`; tmux doesn't have to be running | `tmux` is installed, tpm is in `$TMUX_PLUGIN_MANAGER_PATH/tpm`, `~/.config/tmux/plugins/tpm` or `~/.tmux/plugins/tpm`, and a `~/.tmux.conf`, `$XDG_CONFIG_HOME/tmux/tmux.conf` or `~/.config/tmux/tmux.conf` loads it |
 | `vscode`, `vscode-insiders`, `vscodium`, `vscodium-insiders` | `code`, `code-insiders`, `codium` or `codium-insiders` with `--update-extensions`. No window opens. The extensions take effect the next time the editor starts | the editor is on your `PATH`, version 1.86 or newer |
+| `gh-skills` | `gh skill update --all`, always in your home folder (gh also rewrites the skills of the git project it is started in; archmaid never lets it). Skills without GitHub metadata are left alone | `gh` 2.90 or newer (older ones have no `skill` command and the row is skipped with a reason) |
+| `lensfun` | `lensfun-update-data` as you: the new lens database goes to `~/.local/share/lensfun/updates`, never `/var/lib`, and no password. "No newer database" is success | `lensfun-update-data` is on your `PATH` |
+| `go-tools` | `gup update`: rebuilds every binary `go install` put in `$GOBIN` (or `~/go/bin`). **Off until you switch it on** (up to 30 minutes) | `gup` is on your `PATH` (`go` alone has no updater) |
 
 **Tools that live in `~/.cargo/bin` or `~/.local/bin`** are found when archmaid was started with that folder on its `PATH`. A launcher that starts the GUI with a shorter `PATH` shows them as "Not installed"; so can pnpm, whose global folder needs `PNPM_HOME` from your shell.
 
 archmaid looks for these by checking that files exist, which starts nothing and takes a few milliseconds. It looks again at every run and every time you open the list, so a tool you installed a minute ago is found. Each updater has a time limit (10 minutes unless a custom entry says more); one that hangs is stopped and shown as failed.
 
-Each one has a risk tag in the list: Flatpak, GitHub CLI, rustup, uv tools, tmux plugins and the editor extensions are low; Oh My Zsh, DMS plugins, git repositories, pipx, cargo-update, npm and pnpm change code in your home folder and are medium; mise is high.
+Each one has a risk tag in the list: Flatpak, GitHub CLI, rustup, uv tools, tmux plugins, the editor extensions, GitHub CLI skills and Lensfun are low; Oh My Zsh, DMS plugins, git repositories, pipx, cargo-update, npm, pnpm and Go tools change code in your home folder and are medium; mise is high.
 
 npm and pnpm packages can run install scripts; they run as you, as they would with your own `npm update -g`, and can't reach root. `ignore-scripts=true` in `~/.npmrc` turns them off.
 
@@ -76,7 +79,7 @@ Both save to `~/.config/archmaid/updaters.json`. You can also write it by hand.
 | --- | --- |
 | `aur_helper` | `"paru"` or `"yay"`. Left out, archmaid picks the first one installed (paru first). It also decides the helper for Full Cleanup's AUR cache step, the run report and the update check behind the [widget](DMS-Widget). |
 | `disabled` | Updater ids that never run (any id in the table above, or a custom id). |
-| `enabled` | Ids to switch on, for updaters that ship switched off: `cargo-update` and `mise`. |
+| `enabled` | Ids to switch on, for updaters that ship switched off: `cargo-update`, `mise` and `go-tools`. |
 | `git_repos` | The repositories `git-repos` pulls: absolute paths or paths that start with `~/`. |
 | `custom` | Your own updaters (below). |
 

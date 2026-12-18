@@ -152,7 +152,7 @@ Decisions come up as dialogs over the window, one at a time. Escape or the close
   The dialog shows the action's own message, for example "Authentication is required to install packages built from the AUR. They are not signed, and their install scripts run as root", followed by the polkit action id. That holds for the older actions (Repair and so on) too.
 
   With a kept password, the dialog says archmaid holds it in memory for this run only. See [[Security-Model]] for what is kept and where.
-- **Quit question:** closing the window mid-run asks *Stop the run and quit?* (Keep Running or Stop and Quit).
+- **Quit question:** closing the window mid-run asks *Stop the run and quit?* (Keep Running or Stop and Quit). While pacman is working (the system update, a package install or remove, a cleanup step), Stop and closing the window ask *Stop while pacman is working?* instead: **Keep running** is the default, and the question closes by itself when pacman is done. See [Troubleshooting](Troubleshooting#i-stopped-archmaid-while-pacman-was-working).
 
 ## Logs
 
