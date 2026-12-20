@@ -24,6 +24,8 @@ The menu also has **System health** and **Held updates**, two read-only screens 
 
 Options: `--dryrun`, `--downloads <folder>` (the folder "Delete old downloads" cleans), `--health-report`, `--version`, `--help`. See [Configuration and State](Configuration-and-State).
 
+Every menu action also runs without the TUI, from its own flag: `archmaid -fc` (Full Cleanup), `archmaid -u` (list updates, installs nothing), `archmaid -ug` (install them) and the rest. See [Command Line](Command-Line).
+
 ## 3. First run in the GUI
 
 Start **archmaid** from your launcher, or run `archmaid-gui`. For a tour of the pages see [GUI Tour](GUI-Tour).

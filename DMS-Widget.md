@@ -41,7 +41,7 @@ With DMS's blur on (its layers are blurred), the hero drops its corner marks and
 
 *The same demo after a failed run: the headline turns red, and the AUR row names the package and shows why.*
 
-**Run Full Cleanup** opens `archmaid-gui --confirm fullcleanup` if it is on `PATH` (the GUI opens on Full Cleanup's confirm; nothing runs before you proceed). Otherwise it runs `$TERMINAL -e archmaid`; with `$TERMINAL` empty, `xdg-terminal-exec archmaid`; if that is missing too, the popout says to set `$TERMINAL` and nothing starts. DMS only sees `$TERMINAL` if it is in the session environment (for example `~/.config/environment.d/`), not only in a shell rc.
+**Run Full Cleanup** opens `archmaid-gui --confirm fullcleanup` if it is on `PATH` (the GUI opens on Full Cleanup's confirm; nothing runs before you proceed). Otherwise it runs Full Cleanup on the [command line](Command-Line) in a terminal: `$TERMINAL -e archmaid --full-cleanup --pause` (the window stays open with the summary until you press Enter); with `$TERMINAL` empty, `xdg-terminal-exec archmaid --full-cleanup --pause`; if that is missing too, the popout says to set `$TERMINAL` and nothing starts. DMS only sees `$TERMINAL` if it is in the session environment (for example `~/.config/environment.d/`), not only in a shell rc.
 
 ## The Health row
 

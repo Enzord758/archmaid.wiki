@@ -2,17 +2,22 @@
 
 archmaid has almost no configuration file. What there is:
 
-## Command line (TUI)
+## Command line
 
 ```
-archmaid [-fc | --full-cleanup] [--dryrun] [--downloads <folder>] | --health-report | --version
+archmaid [action] [--dryrun] [--pause]
+archmaid -dd [--downloads <folder>] [--dryrun] [--pause]
+archmaid -l [<category>] [--pause]
+archmaid --health-report | --version | --help
 ```
+
+With no action flag `archmaid` opens the TUI; an action flag (`-fc`, `-u`, `-ug`, `-cc`, `-rp`, `-dd`, `-ds`, `-aa`, `-l`) runs that action in the terminal with no TUI. Every flag is on the [Command Line](Command-Line) page.
 
 | Flag | Meaning |
 | --- | --- |
-| `-fc`, `--full-cleanup` | Open Full Cleanup straight away: its confirm comes first and nothing runs before you say yes; No returns to the menu. `-fc` is one token, not two short flags. |
 | `--dryrun` | Log what each step would run instead of running it. No sudo, nothing changed. See [Getting Started](Getting-Started#1-try-a-dry-run-first). |
 | `--downloads <folder>` (or `--downloads=<folder>`) | The folder "Delete old downloads" cleans. |
+| `-p`, `--pause` | Wait for Enter after the action. |
 | `--health-report` | Run the [System health](GUI-Tour#system-health) checks, write [`health.json`](#health-json) and exit 0. No terminal UI, no terminal needed, nothing changed but that file. The updates timer runs it; you rarely need to. |
 | `--version` | Print the build and exit 0, reading and writing nothing. |
 | `-h`, `--help` | Show the usage and exit. |
