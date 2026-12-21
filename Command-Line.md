@@ -39,14 +39,14 @@ Each flag is one token: `-fc` is not `-f -c`.
 
 1. The plan: every step, the ones that need root marked. It is shown whether or not sudo still remembers your password.
 2. The question: `Proceed with full cleanup? [y/N]`. **n** runs nothing and asks for no password ("Nothing was run."). On the command line the question comes *before* the password; the TUI asks for the password first.
-3. The password, typed without echo. A sudo prompt in the middle of a step comes through the same prompt, never straight on the terminal.
-4. Each step gets a header (`==> Updating system…`) and its output as it comes, then OK, FAILED or skipped.
+3. The password, typed without echo. A sudo prompt in the middle of a step comes through the same prompt, never straight on the terminal: first a line saying which program asks (`/usr/bin/yay (pid N) asks:`), then sudo's own question. Enter alone cancels it.
+4. Each step gets a header (`==> Updating system…`) and its output as it comes, then OK, FAILED or skipped. A skipped step says why (`Updating Oh My Zsh: skipped (the update step did not finish OK)`).
 5. Questions on the way are `[y/N]`; a list to pick from (services, caches) is numbered: type numbers, `all`, or Enter for none. Anything you typed before a question was shown is discarded, so a stray key can't answer it.
 6. The summary and the run's log folder.
 
 Not every action has a "Proceed?" question: `-cc`, `-ds` and `-dd` ask through their list or their own question, and `-rp` asks for the password first, because it needs root to scan. A dry run still asks the orphan question (and then only logs what the removal would do).
 
-**Ctrl+C** asks "Stop the run?" (with the pacman warning while pacman works) and the step goes on meanwhile; **n** carries on, **y** or a second Ctrl+C stops. Ctrl+C never reaches pacman directly.
+**Ctrl+C** asks "Stop the run?" (with the pacman warning while pacman works) and the step goes on meanwhile; **n** carries on, **y** or a second Ctrl+C stops. Ctrl+C never reaches pacman directly. A stopped step's log starts with `ABORT: Run aborted: <step>`, followed by its output up to the stop (`archmaid -l update`). If the stopped step takes more than a second to end, archmaid says it is waiting for it.
 
 Whatever way archmaid ends, it gives the terminal back and drops the sudo ticket it used (`sudo -k`), so the next `sudo` in that terminal asks again.
 
